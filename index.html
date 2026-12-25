@@ -3,1091 +3,1551 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#137a42">
-<title>AGROSHIELD | Smart Agriculture Platform</title>
+<title>AGROSHIELD | Smart Farming Assistant</title>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 
 <style>
 :root{
- --green:#168447;
- --green2:#0c6334;
- --light:#e9f8ee;
- --bg:#f4f8f5;
+ --green:#21864c;
+ --dark:#155d35;
+ --light:#eaf7ee;
+ --bg:#f5f8f5;
  --card:#ffffff;
- --text:#183b28;
- --muted:#718477;
- --border:#e2ece5;
- --shadow:0 5px 22px rgba(24,80,43,.07);
+ --text:#26382d;
+ --muted:#718077;
+ --border:#e0e9e2;
+ --shadow:0 5px 20px rgba(30,80,45,.07);
 }
-body.dark{
- --bg:#101b15;
- --card:#19271e;
- --text:#e5f4e9;
- --muted:#a2b5a7;
- --border:#304537;
- --light:#243b2c;
- --shadow:0 5px 22px rgba(0,0,0,.2);
-}
+
 *{box-sizing:border-box;margin:0;padding:0}
+
 body{
- font-family:Inter,sans-serif;
+ font-family:Arial,sans-serif;
  background:var(--bg);
  color:var(--text);
- transition:.25s;
 }
-button,input,select,textarea{font-family:inherit}
-button{cursor:pointer}
-.app{display:flex;min-height:100vh}
+
+header{
+ background:linear-gradient(120deg,#155d35,#2da65c);
+ color:white;
+ padding:20px 5%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:15px;
+}
+
+.logo{font-size:25px;font-weight:bold}
+.logo span{font-size:12px;display:block;font-weight:normal;margin-top:4px}
+
+.header-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+button,select,input{
+ font:inherit;
+}
+
+button{
+ border:0;
+ cursor:pointer;
+ border-radius:9px;
+ padding:11px 16px;
+ font-weight:bold;
+}
+
+.green-btn{background:var(--green);color:white}
+.white-btn{background:white;color:var(--dark)}
+.outline-btn{background:transparent;border:1px solid var(--green);color:var(--green)}
+button:hover{opacity:.88}
+
+.layout{
+ display:grid;
+ grid-template-columns:230px 1fr;
+ min-height:calc(100vh - 80px);
+}
+
 .sidebar{
- width:255px;background:var(--card);
+ background:white;
  border-right:1px solid var(--border);
- padding:23px 15px;
- position:fixed;inset:0 auto 0 0;
- overflow-y:auto;z-index:20;
- transition:.3s;
+ padding:20px 12px;
 }
-.brand{display:flex;align-items:center;gap:11px;padding:5px 9px 27px}
-.logo{
- width:43px;height:43px;border-radius:13px;
- background:var(--green);color:white;
- display:grid;place-items:center;font-size:22px;
+
+.sidebar button{
+ width:100%;
+ display:block;
+ text-align:left;
+ margin-bottom:7px;
+ background:transparent;
+ color:var(--text);
+ font-size:14px;
 }
-.brand h2{font-size:20px;color:var(--green)}
-.brand small{font-size:10px;color:var(--muted);letter-spacing:1px}
-.nav-title{font-size:10px;font-weight:800;color:var(--muted);padding:13px 12px 8px;letter-spacing:1.3px}
-.nav-btn{
- width:100%;border:0;background:transparent;color:var(--muted);
- display:flex;align-items:center;gap:13px;padding:12px;
- border-radius:9px;text-align:left;font-size:12px;font-weight:600;
- margin:3px 0;transition:.2s;
+
+.sidebar button.active,
+.sidebar button:hover{
+ background:var(--light);
+ color:var(--dark);
 }
-.nav-btn i{width:18px;text-align:center;font-size:15px}
-.nav-btn:hover,.nav-btn.active{background:var(--light);color:var(--green)}
-.sidebar-bottom{margin-top:25px;padding:15px;background:var(--light);border-radius:12px}
-.sidebar-bottom p{font-size:11px;line-height:1.7;color:var(--muted)}
-.main{margin-left:255px;width:calc(100% - 255px);min-height:100vh}
-.topbar{
- height:75px;background:var(--card);border-bottom:1px solid var(--border);
- display:flex;align-items:center;justify-content:space-between;
- padding:0 30px;position:sticky;top:0;z-index:10;
-}
-.top-left{display:flex;align-items:center;gap:15px}
-.topbar h3{font-size:16px}
-.topbar small{color:var(--muted);font-size:11px}
-.top-actions{display:flex;align-items:center;gap:10px}
-.icon-btn{
- width:37px;height:37px;border:1px solid var(--border);
- background:var(--card);color:var(--text);border-radius:10px;
-}
-.lang-btn,.primary{
- background:var(--green);color:white;border:0;
- border-radius:9px;padding:11px 15px;font-size:12px;font-weight:700;
-}
-.primary:hover{background:var(--green2)}
-.secondary{
- background:var(--light);color:var(--green);
- border:1px solid var(--border);border-radius:9px;
- padding:10px 14px;font-size:12px;font-weight:700;
-}
-.content{padding:28px;max-width:1600px;margin:auto}
-.page{display:none;animation:fade .25s}
+
+main{padding:25px;max-width:1250px;width:100%;margin:auto}
+
+.page{display:none}
 .page.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.page-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:23px}
-.page-heading h1{font-size:23px;margin-bottom:7px}
-.page-heading p{font-size:12px;color:var(--muted)}
-.grid{display:grid;gap:17px}
-.grid-4{grid-template-columns:repeat(4,1fr)}
-.grid-3{grid-template-columns:repeat(3,1fr)}
-.grid-2{grid-template-columns:repeat(2,1fr)}
+
+h1{font-size:27px;margin-bottom:8px}
+h2{font-size:20px;margin-bottom:14px}
+h3{font-size:16px;margin-bottom:10px}
+
+.subtitle{color:var(--muted);margin-bottom:22px;line-height:1.6}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:16px;
+ margin-bottom:20px;
+}
+
 .card{
- background:var(--card);border:1px solid var(--border);
- border-radius:14px;padding:20px;box-shadow:var(--shadow);
- min-width:0;
+ background:var(--card);
+ padding:20px;
+ border-radius:14px;
+ border:1px solid var(--border);
+ box-shadow:var(--shadow);
+ margin-bottom:18px;
 }
-.stat{display:flex;justify-content:space-between;align-items:center}
-.stat-icon{
- width:43px;height:43px;border-radius:12px;
- display:grid;place-items:center;background:var(--light);
- color:var(--green);font-size:19px;
+
+.stat{
+ font-size:28px;
+ color:var(--green);
+ font-weight:bold;
+ margin:10px 0;
 }
-.stat h2{font-size:27px;margin:16px 0 5px}
-.stat p{font-size:11px;color:var(--muted)}
-.card-title{font-size:14px;font-weight:800;margin-bottom:17px}
-.card-sub{font-size:11px;color:var(--muted);line-height:1.7}
-.hero{
- background:linear-gradient(115deg,#0b6735,#229d55);
- color:white;border-radius:16px;padding:28px;
- margin-bottom:20px;display:flex;justify-content:space-between;
- align-items:center;gap:20px;overflow:hidden;
+
+.icon{font-size:28px;margin-bottom:10px}
+
+label{
+ display:block;
+ font-size:14px;
+ font-weight:bold;
+ margin:14px 0 7px;
 }
-.hero h1{font-size:25px;margin-bottom:10px}
-.hero p{font-size:12px;line-height:1.8;opacity:.9;max-width:570px}
-.hero-icon{font-size:85px;opacity:.2}
-.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
-.field{display:flex;flex-direction:column;gap:7px}
-.field label{font-size:11px;font-weight:700}
-.field input,.field select,.field textarea{
- background:var(--bg);color:var(--text);
- border:1px solid var(--border);border-radius:8px;
- padding:12px;font-size:12px;width:100%;outline:none;
+
+input,select{
+ width:100%;
+ padding:12px;
+ border:1px solid var(--border);
+ border-radius:8px;
+ background:white;
+ color:#26382d;
 }
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green)}
-.field textarea{min-height:90px;resize:vertical}
-.form-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-.full{grid-column:1/-1}
-.badge{padding:5px 9px;border-radius:30px;font-size:10px;font-weight:800;display:inline-block}
-.good{background:#dff5e5;color:#14753b}
-.warn{background:#fff1d7;color:#99620b}
-.danger{background:#ffe1e1;color:#bd3030}
-.info{background:#dceeff;color:#2166a1}
-body.dark .good{background:#21452c;color:#8fe3a3}
-body.dark .warn{background:#514023;color:#f6cf79}
-body.dark .danger{background:#512727;color:#ffaaaa}
-body.dark .info{background:#203e57;color:#a2d5ff}
-.notice{padding:13px;border-radius:10px;background:var(--light);font-size:11px;line-height:1.8;margin:12px 0}
-.weather-main{display:flex;align-items:center;gap:20px;padding:10px 0}
-.weather-main i{font-size:55px;color:#e6a32e}
-.weather-main h1{font-size:35px}
-.weather-details{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
-.weather-detail{background:var(--bg);padding:13px;border-radius:10px}
-.weather-detail i{color:var(--green);margin-bottom:8px}
-.weather-detail p{font-size:10px;color:var(--muted)}
-.weather-detail b{font-size:13px}
-table{width:100%;border-collapse:collapse;font-size:11px}
-th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--border)}
-th{color:var(--muted);font-weight:700}
-td{line-height:1.6}
-.table-wrap{overflow-x:auto}
-.feature-card{cursor:pointer;transition:.2s}
-.feature-card:hover{transform:translateY(-3px);border-color:var(--green)}
-.feature-card i{font-size:24px;color:var(--green);margin-bottom:15px}
-.feature-card h3{font-size:13px;margin-bottom:8px}
-.feature-card p{font-size:11px;color:var(--muted);line-height:1.7}
-.result-box{margin-top:17px;padding:17px;border:1px solid var(--border);background:var(--bg);border-radius:11px;display:none}
-.result-box.show{display:block}
-.result-box h3{font-size:14px;margin-bottom:10px}
-.result-box p,.result-box li{font-size:11px;line-height:1.9;color:var(--muted)}
-.result-box ul{padding-left:19px}
-hr{border:0;border-top:1px solid var(--border);margin:16px 0}
-.empty{color:var(--muted);font-size:12px;padding:20px;text-align:center}
-.progress{height:8px;border-radius:20px;background:var(--border);overflow:hidden;margin:10px 0}
-.progress span{height:100%;display:block;background:var(--green);border-radius:20px}
-.toast{
- position:fixed;bottom:25px;right:25px;background:#153d26;color:white;
- padding:14px 20px;border-radius:10px;font-size:12px;
- box-shadow:var(--shadow);display:none;z-index:100;
+
+input:focus,select:focus{
+ outline:2px solid #b9e5c7;
+ border-color:var(--green);
 }
-.toast.show{display:block;animation:fade .2s}
-.mobile-menu{display:none}
-footer{text-align:center;color:var(--muted);font-size:10px;padding:25px}
-@media(max-width:1100px){
- .grid-4{grid-template-columns:repeat(2,1fr)}
+
+.form-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ gap:12px;
 }
+
+.help{
+ color:var(--muted);
+ font-size:12px;
+ margin-top:5px;
+ line-height:1.5;
+}
+
+.notice{
+ background:#fff7df;
+ border-left:4px solid #e7a82d;
+ padding:13px;
+ border-radius:7px;
+ margin:14px 0;
+ line-height:1.5;
+ font-size:14px;
+}
+
+.success{
+ background:#eaf7ee;
+ border-left:4px solid var(--green);
+ padding:13px;
+ border-radius:7px;
+ margin:14px 0;
+ line-height:1.5;
+}
+
+.result{
+ background:#f1f8f3;
+ border:1px solid #d5eadb;
+ border-radius:10px;
+ padding:16px;
+ margin-top:15px;
+ line-height:1.7;
+}
+
+.result p{margin:6px 0}
+
+.weather-main{
+ background:linear-gradient(120deg,#17683b,#37a968);
+ color:white;
+ border-radius:15px;
+ padding:25px;
+ margin-bottom:18px;
+}
+
+.weather-temp{font-size:45px;font-weight:bold;margin:12px 0}
+
+.weather-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+ gap:10px;
+}
+
+.weather-box{
+ background:white;
+ color:var(--text);
+ padding:15px;
+ border-radius:10px;
+}
+
+.weather-box strong{display:block;font-size:20px;margin-top:8px}
+
+.small{font-size:12px;color:var(--muted)}
+
+table{
+ width:100%;
+ border-collapse:collapse;
+ margin-top:12px;
+}
+
+th,td{
+ border:1px solid var(--border);
+ padding:10px;
+ text-align:left;
+ font-size:13px;
+}
+
+th{background:var(--light)}
+
+footer{
+ text-align:center;
+ padding:25px;
+ color:var(--muted);
+ font-size:12px;
+}
+
+.hidden{display:none}
+
+.menu-toggle{display:none}
+
 @media(max-width:750px){
- .sidebar{transform:translateX(-100%);width:255px}
- .sidebar.open{transform:translateX(0)}
- .main{margin-left:0;width:100%}
- .topbar{padding:0 14px;height:65px}
- .content{padding:17px}
- .mobile-menu{display:block}
- .grid-3{grid-template-columns:repeat(2,1fr)}
- .hero{padding:20px}
- .hero h1{font-size:20px}
- .hero-icon{font-size:50px}
- .page-heading h1{font-size:19px}
- .weather-details{grid-template-columns:repeat(2,1fr)}
+ .layout{grid-template-columns:1fr}
+ .sidebar{
+  display:none;
+  border-right:0;
+  border-bottom:1px solid var(--border);
+ }
+ .sidebar.open{display:block}
+ .menu-toggle{display:inline-block}
+ main{padding:16px}
+ h1{font-size:23px}
+ header{padding:16px}
 }
-@media(max-width:480px){
- .grid-4,.grid-3,.grid-2,.form-grid{grid-template-columns:1fr}
- .topbar h3{font-size:13px}
- .topbar small{display:none}
- .lang-btn{padding:9px;font-size:10px}
- .hero-icon{display:none}
- .page-heading{align-items:flex-start}
- .stat h2{font-size:24px}
+
+@media print{
+ header,.sidebar,.no-print,footer{display:none!important}
+ .layout{display:block}
+ main{padding:0}
+ .page{display:none!important}
+ #reports{display:block!important}
+ body{background:white}
+ .card{box-shadow:none}
 }
 </style>
 </head>
 
 <body>
-<div class="app">
 
-<aside class="sidebar" id="sidebar">
- <div class="brand">
-  <div class="logo"><i class="fa-solid fa-leaf"></i></div>
-  <div><h2>AGROSHIELD</h2><small>SMART AGRICULTURE</small></div>
+<header>
+ <div class="logo">
+  🌱 AGROSHIELD
+  <span>Simple Smart Farming Assistant</span>
  </div>
 
- <div class="nav-title">MAIN MENU</div>
- <button class="nav-btn active" data-page="dashboard"><i class="fa-solid fa-house"></i><span data-en="Dashboard" data-kn="ಡ್ಯಾಶ್‌ಬೋರ್ಡ್">Dashboard</span></button>
- <button class="nav-btn" data-page="soil"><i class="fa-solid fa-flask"></i><span data-en="Soil Analysis" data-kn="ಮಣ್ಣಿನ ವಿಶ್ಲೇಷಣೆ">Soil Analysis</span></button>
- <button class="nav-btn" data-page="crops"><i class="fa-solid fa-seedling"></i><span data-en="Crop Library" data-kn="ಬೆಳೆ ಮಾಹಿತಿ">Crop Library</span></button>
- <button class="nav-btn" data-page="disease"><i class="fa-solid fa-microscope"></i><span data-en="Disease Detection" data-kn="ರೋಗ ಪತ್ತೆ">Disease Detection</span></button>
- <button class="nav-btn" data-page="pesticide"><i class="fa-solid fa-shield-halved"></i><span data-en="Pesticide Advisory" data-kn="ಕೀಟನಾಶಕ ಸಲಹೆ">Pesticide Advisory</span></button>
- <button class="nav-btn" data-page="organic"><i class="fa-solid fa-leaf"></i><span data-en="Organic Alternatives" data-kn="ಸಾವಯವ ಪರ್ಯಾಯಗಳು">Organic Alternatives</span></button>
- <button class="nav-btn" data-page="ipm"><i class="fa-solid fa-bug"></i><span data-en="IPM Guidance" data-kn="ಸಮಗ್ರ ಕೀಟ ನಿರ್ವಹಣೆ">IPM Guidance</span></button>
-
- <div class="nav-title">FARM MANAGEMENT</div>
- <button class="nav-btn" data-page="weather"><i class="fa-solid fa-cloud-sun"></i><span data-en="Weather Advisory" data-kn="ಹವಾಮಾನ ಮಾಹಿತಿ">Weather Advisory</span></button>
- <button class="nav-btn" data-page="academy"><i class="fa-solid fa-graduation-cap"></i><span data-en="Farming Academy" data-kn="ಕೃಷಿ ಶಿಕ್ಷಣ">Farming Academy</span></button>
- <button class="nav-btn" data-page="calendar"><i class="fa-solid fa-calendar-days"></i><span data-en="Crop Calendar" data-kn="ಬೆಳೆ ಕ್ಯಾಲೆಂಡರ್">Crop Calendar</span></button>
- <button class="nav-btn" data-page="tracker"><i class="fa-solid fa-chart-line"></i><span data-en="Organic Tracker" data-kn="ಸಾವಯವ ಟ್ರ್ಯಾಕರ್">Organic Tracker</span></button>
- <button class="nav-btn" data-page="reports"><i class="fa-solid fa-file-lines"></i><span data-en="Reports & History" data-kn="ವರದಿಗಳು ಮತ್ತು ಇತಿಹಾಸ">Reports & History</span></button>
-
- <div class="nav-title">SYSTEM</div>
- <button class="nav-btn" data-page="settings"><i class="fa-solid fa-gear"></i><span data-en="Settings" data-kn="ಸೆಟ್ಟಿಂಗ್‌ಗಳು">Settings</span></button>
-
- <div class="sidebar-bottom">
-  <i class="fa-solid fa-earth-asia" style="color:var(--green)"></i>
-  <p><b>AGROSHIELD</b><br>Smart farming for a sustainable future.</p>
+ <div class="header-actions">
+  <button class="white-btn menu-toggle" onclick="toggleMenu()">☰ Menu</button>
+  <button class="white-btn" onclick="changeLanguage()">ಕನ್ನಡ / English</button>
+  <button class="white-btn" onclick="downloadPDF()">⬇ Download PDF</button>
  </div>
-</aside>
+</header>
 
-<main class="main">
- <header class="topbar">
-  <div class="top-left">
-   <button class="icon-btn mobile-menu" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i></button>
-   <div><h3 id="topTitle">Dashboard</h3><small>Smart Pesticide & Organic Farming System</small></div>
-  </div>
-  <div class="top-actions">
-   <button class="icon-btn" onclick="toggleTheme()" title="Change theme"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
-   <button class="lang-btn" onclick="toggleLanguage()" id="langBtn">ಕನ್ನಡ</button>
-   <button class="icon-btn" onclick="showPage('settings')" title="Settings"><i class="fa-solid fa-user"></i></button>
-  </div>
- </header>
+<div class="layout">
 
- <div class="content">
+<nav class="sidebar" id="sidebar">
+ <button class="active" onclick="showPage('dashboard',this)">🏠 Dashboard</button>
+ <button onclick="showPage('soil',this)">🌿 Simple Soil Check</button>
+ <button onclick="showPage('weather',this)">🌦 Weather Report</button>
+ <button onclick="showPage('crops',this)">🌾 Crop Guide</button>
+ <button onclick="showPage('disease',this)">🍃 Crop Health Help</button>
+ <button onclick="showPage('pesticide',this)">🧴 Pest Advisory</button>
+ <button onclick="showPage('organic',this)">🌱 Organic Solutions</button>
+ <button onclick="showPage('calendar',this)">📅 Farming Calendar</button>
+ <button onclick="showPage('reports',this)">📄 Reports & History</button>
+</nav>
 
- <!-- DASHBOARD -->
- <section class="page active" id="dashboard">
-  <div class="hero">
-   <div>
-    <h1>Welcome to AGROSHIELD 🌱</h1>
-    <p>Your intelligent agricultural companion. Analyse soil, explore safer pest management, monitor weather and discover sustainable farming practices.</p>
-    <br><button class="secondary" onclick="showPage('soil')">Analyse Your Soil <i class="fa-solid fa-arrow-right"></i></button>
-   </div>
-   <i class="fa-solid fa-tractor hero-icon"></i>
-  </div>
+<main>
 
-  <div class="grid grid-4">
-   <div class="card stat"><div><p>Total Soil Analyses</p><h2 id="soilCount">0</h2><p>Saved assessments</p></div><div class="stat-icon"><i class="fa-solid fa-flask"></i></div></div>
-   <div class="card stat"><div><p>Farm Activities</p><h2 id="activityCount">0</h2><p>Recorded activities</p></div><div class="stat-icon"><i class="fa-solid fa-seedling"></i></div></div>
-   <div class="card stat"><div><p>Organic Progress</p><h2 id="organicPercent">0%</h2><p>Self-reported progress</p></div><div class="stat-icon"><i class="fa-solid fa-leaf"></i></div></div>
-   <div class="card stat"><div><p>Saved Reports</p><h2 id="reportCount">0</h2><p>Available records</p></div><div class="stat-icon"><i class="fa-solid fa-file-lines"></i></div></div>
-  </div>
+<!-- DASHBOARD -->
 
-  <div class="grid grid-2" style="margin-top:20px">
-   <div class="card">
-    <div class="card-title">Weather Overview <span class="badge info">LIVE</span></div>
-    <div class="weather-main">
-     <i class="fa-solid fa-cloud-sun"></i>
-     <div><h1 id="dashTemp">--°C</h1><p class="card-sub" id="dashWeather">Fetching weather...</p><p class="card-sub" id="dashLocation">Location not selected</p></div>
-    </div>
-    <button class="secondary" onclick="showPage('weather')">Full Weather Report</button>
-   </div>
-   <div class="card">
-    <div class="card-title">Quick Agricultural Tools</div>
-    <div class="grid grid-2">
-     <div class="feature-card" onclick="showPage('soil')"><i class="fa-solid fa-flask"></i><h3>Soil Testing</h3><p>Analyse soil nutrients.</p></div>
-     <div class="feature-card" onclick="showPage('pesticide')"><i class="fa-solid fa-shield"></i><h3>Pesticide Guide</h3><p>Explore safe-use guidance.</p></div>
-     <div class="feature-card" onclick="showPage('organic')"><i class="fa-solid fa-leaf"></i><h3>Organic Farming</h3><p>Discover alternatives.</p></div>
-     <div class="feature-card" onclick="showPage('disease')"><i class="fa-solid fa-microscope"></i><h3>Crop Health</h3><p>Explore crop symptoms.</p></div>
-    </div>
-   </div>
-  </div>
+<section id="dashboard" class="page active">
 
-  <div class="grid grid-2" style="margin-top:20px">
-   <div class="card">
-    <div class="card-title">Farming Activity Summary</div>
-    <canvas id="activityChart" height="180"></canvas>
-   </div>
-   <div class="card">
-    <div class="card-title">Recent Activities</div>
-    <div id="recentActivities"><div class="empty">No activities recorded yet.</div></div>
-   </div>
-  </div>
- </section>
+<h1>Welcome to AGROSHIELD 🌱</h1>
 
- <!-- SOIL -->
- <section class="page" id="soil">
-  <div class="page-heading"><div><h1>Soil Health Analysis</h1><p>Enter your soil test values to receive an educational assessment.</p></div><span class="badge good">SOIL INTELLIGENCE</span></div>
-  <div class="grid grid-2">
-   <div class="card">
-    <div class="card-title">Soil Test Information</div>
-    <form id="soilForm">
-     <div class="form-grid">
-      <div class="field"><label>Farm / Field Name</label><input id="fieldName" placeholder="Example: Field A" required></div>
-      <div class="field"><label>Crop</label><select id="soilCrop"><option>Rice</option><option>Wheat</option><option>Tomato</option><option>Maize</option><option>Cotton</option><option>Sugarcane</option><option>Ragi</option><option>Potato</option></select></div>
-      <div class="field"><label>Soil pH (0–14)</label><input id="ph" type="number" min="0" max="14" step=".1" placeholder="6.5" required></div>
-      <div class="field"><label>Nitrogen (kg/ha)</label><input id="nitrogen" type="number" min="0" placeholder="280" required></div>
-      <div class="field"><label>Phosphorus (kg/ha)</label><input id="phosphorus" type="number" min="0" placeholder="25" required></div>
-      <div class="field"><label>Potassium (kg/ha)</label><input id="potassium" type="number" min="0" placeholder="150" required></div>
-      <div class="field"><label>Organic Carbon (%)</label><input id="carbon" type="number" min="0" max="20" step=".01" placeholder="0.6"></div>
-      <div class="field"><label>Electrical Conductivity (dS/m)</label><input id="ec" type="number" min="0" step=".01" placeholder="0.5"></div>
-      <div class="field"><label>Soil Moisture (%)</label><input id="moisture" type="number" min="0" max="100" placeholder="40"></div>
-      <div class="field"><label>Soil Type</label><select id="soilType"><option>Loamy</option><option>Clay</option><option>Sandy</option><option>Silty</option><option>Black Soil</option><option>Red Soil</option></select></div>
-     </div>
-     <div class="form-actions"><button class="primary" type="submit"><i class="fa-solid fa-magnifying-glass-chart"></i> Analyse Soil</button><button class="secondary" type="reset">Reset</button></div>
-    </form>
-   </div>
-   <div class="card">
-    <div class="card-title">Soil Analysis Results</div>
-    <div id="soilResult"><div class="empty">Enter soil values and click Analyse Soil to view your results.</div></div>
-   </div>
-  </div>
-  <div class="card" style="margin-top:20px">
-   <div class="card-title">Upload Soil Test Report</div>
-   <div class="field"><label>Select PDF or image report</label><input type="file" id="soilFile" accept=".pdf,image/*"></div>
-   <div class="notice"><b>Note:</b> Uploading a report stores the selected file name for reference. This version does not automatically extract laboratory values from PDF files or images. Enter the values manually above.</div>
-   <button class="secondary" onclick="saveSoilFile()">Save Report Reference</button>
-  </div>
- </section>
+<p class="subtitle">
+Your simple farming assistant. Get basic guidance about soil,
+weather, crops, pests and organic farming.
+</p>
 
- <!-- CROPS -->
- <section class="page" id="crops">
-  <div class="page-heading"><div><h1>Crop Information Library</h1><p>Explore cultivation and crop health information.</p></div></div>
-  <div class="field" style="max-width:350px;margin-bottom:18px"><input id="cropSearch" placeholder="Search crops..." oninput="renderCrops()"></div>
-  <div class="grid grid-3" id="cropGrid"></div>
- </section>
+<div class="grid">
 
- <!-- DISEASE -->
- <section class="page" id="disease">
-  <div class="page-heading"><div><h1>Crop Disease & Pest Support</h1><p>Upload crop images and explore common symptoms.</p></div></div>
-  <div class="grid grid-2">
-   <div class="card">
-    <div class="card-title">Crop Image Upload / Camera</div>
-    <div class="field"><label>Select or capture affected crop image</label><input type="file" id="plantImage" accept="image/*" capture="environment"></div>
-    <img id="plantPreview" style="width:100%;max-height:260px;object-fit:contain;margin-top:15px;border-radius:10px;display:none">
-    <div class="notice">Image preview is available. This single-file version does not contain a trained disease recognition model, so it will not claim to diagnose a disease from the photograph.</div>
-   </div>
-   <div class="card">
-    <div class="card-title">Symptom-Based Crop Support</div>
-    <div class="field"><label>Select Crop</label><select id="diseaseCrop"><option>Tomato</option><option>Rice</option><option>Wheat</option><option>Cotton</option><option>Maize</option><option>Potato</option></select></div>
-    <div class="field" style="margin-top:14px"><label>Observed Symptom</label>
-     <select id="symptom">
-      <option value="spots">Brown or black leaf spots</option>
-      <option value="yellow">Yellowing leaves</option>
-      <option value="curl">Leaf curling</option>
-      <option value="powder">White powder on leaves</option>
-      <option value="wilt">Wilting plants</option>
-      <option value="holes">Holes in leaves</option>
-      <option value="rot">Root or stem rot</option>
-     </select>
-    </div>
-    <button class="primary" style="margin-top:16px" onclick="analyseDisease()">Explore Possible Causes</button>
-    <div id="diseaseResult" class="result-box"></div>
-   </div>
-  </div>
- </section>
+<div class="card">
+<div class="icon">🌿</div>
+<h3>Soil Health</h3>
+<p>Understand your soil without entering complicated laboratory values.</p>
+<br>
+<button class="green-btn" onclick="openPage('soil')">Check Soil</button>
+</div>
 
- <!-- PESTICIDE -->
- <section class="page" id="pesticide">
-  <div class="page-heading"><div><h1>Pesticide Usage Advisory</h1><p>Responsible pesticide selection and safety education.</p></div></div>
-  <div class="card">
-   <div class="card-title">Pest Management Information</div>
-   <div class="form-grid">
-    <div class="field"><label>Select Crop</label><select id="pestCrop"><option>Rice</option><option>Tomato</option><option>Cotton</option><option>Wheat</option><option>Maize</option><option>Chilli</option><option>Potato</option></select></div>
-    <div class="field"><label>Observed Pest</label><select id="pestType"><option>Leaf-eating caterpillar</option><option>Aphids</option><option>Whiteflies</option><option>Stem borer</option><option>Fruit borer</option><option>Thrips</option><option>Unknown pest</option></select></div>
-    <div class="field"><label>Crop Growth Stage</label><select id="growthStage"><option>Seedling</option><option>Vegetative</option><option>Flowering</option><option>Fruiting</option><option>Maturity</option></select></div>
-    <div class="field"><label>Severity</label><select id="severity"><option>Low</option><option>Medium</option><option>High</option></select></div>
-   </div>
-   <div class="form-actions"><button class="primary" onclick="pestAdvice()">Generate Advisory</button></div>
-   <div id="pestResult" class="result-box"></div>
-  </div>
-  <div class="grid grid-3" style="margin-top:20px">
-   <div class="card feature-card"><i class="fa-solid fa-mask-face"></i><h3>Protective Equipment</h3><p>Use appropriate gloves, protective clothing, footwear, eye protection and label-specified respiratory protection.</p></div>
-   <div class="card feature-card"><i class="fa-solid fa-droplet"></i><h3>Water Protection</h3><p>Prevent spray drift and pesticide contamination of wells, ponds and water sources.</p></div>
-   <div class="card feature-card"><i class="fa-solid fa-clock"></i><h3>Harvest Safety</h3><p>Follow the product-specific pre-harvest interval before harvesting treated crops.</p></div>
-  </div>
-  <div class="notice"><b>Important:</b> This advisory is educational, not a prescription. Use only products registered for the specific crop and pest in India. Follow the current approved product label for dose, method, protective equipment and pre-harvest interval. Consult your KVK or agricultural officer before treatment.</div>
- </section>
+<div class="card">
+<div class="icon">🌦</div>
+<h3>Weather Updates</h3>
+<p>Check temperature, rainfall, humidity and weather conditions.</p>
+<br>
+<button class="green-btn" onclick="openPage('weather')">Check Weather</button>
+</div>
 
- <!-- ORGANIC -->
- <section class="page" id="organic">
-  <div class="page-heading"><div><h1>Organic Alternatives Finder</h1><p>Explore biological, botanical and cultural pest management.</p></div></div>
-  <div class="grid grid-3">
-   <div class="card feature-card"><i class="fa-solid fa-leaf"></i><h3>Neem-Based Products</h3><p>Registered neem-based biopesticide products may help manage certain insect pests. Follow their approved labels.</p><span class="badge good">Botanical</span></div>
-   <div class="card feature-card"><i class="fa-solid fa-bug"></i><h3>Beneficial Insects</h3><p>Conserve ladybird beetles, lacewings and parasitoids that naturally suppress pest populations.</p><span class="badge good">Biological</span></div>
-   <div class="card feature-card"><i class="fa-solid fa-recycle"></i><h3>Composting</h3><p>Use properly decomposed compost to improve soil organic matter and soil structure.</p><span class="badge good">Soil Health</span></div>
-   <div class="card feature-card"><i class="fa-solid fa-seedling"></i><h3>Crop Rotation</h3><p>Rotate crops with suitable non-host species to interrupt pest and disease cycles.</p><span class="badge good">Cultural</span></div>
-   <div class="card feature-card"><i class="fa-solid fa-bug-slash"></i><h3>Mechanical Control</h3><p>Use hand removal, physical barriers, sanitation and appropriate traps.</p><span class="badge good">Mechanical</span></div>
-   <div class="card feature-card"><i class="fa-solid fa-spa"></i><h3>Biofertilizers</h3><p>Use suitable microbial inoculants such as Rhizobium or Azotobacter based on crop requirements.</p><span class="badge good">Biological</span></div>
-  </div>
-  <div class="card" style="margin-top:20px">
-   <div class="card-title">Find Suitable Alternatives</div>
-   <div class="form-grid">
-    <div class="field"><label>Crop</label><select id="organicCrop"><option>Rice</option><option>Tomato</option><option>Cotton</option><option>Chilli</option><option>Wheat</option></select></div>
-    <div class="field"><label>Problem</label><select id="organicProblem"><option>Sucking pests</option><option>Caterpillars</option><option>Fungal disease</option><option>Soil fertility</option><option>Root health</option></select></div>
-   </div>
-   <button class="primary" style="margin-top:16px" onclick="findOrganic()">Find Alternatives</button>
-   <div id="organicResult" class="result-box"></div>
-  </div>
- </section>
+<div class="card">
+<div class="icon">🍃</div>
+<h3>Crop Health</h3>
+<p>Learn about common crop problems and preventive measures.</p>
+<br>
+<button class="green-btn" onclick="openPage('disease')">Get Help</button>
+</div>
 
- <!-- IPM -->
- <section class="page" id="ipm">
-  <div class="page-heading"><div><h1>Integrated Pest Management</h1><p>Combine preventive, biological and responsible control methods.</p></div></div>
-  <div class="grid grid-2">
-   <div class="card"><div class="card-title">1. Monitoring</div><p class="card-sub">Inspect crops regularly, identify pests correctly, record population levels and observe natural enemies.</p></div>
-   <div class="card"><div class="card-title">2. Cultural Control</div><p class="card-sub">Use crop rotation, healthy planting material, field sanitation, suitable spacing and balanced nutrition.</p></div>
-   <div class="card"><div class="card-title">3. Mechanical Control</div><p class="card-sub">Remove affected plant parts, use suitable physical barriers and monitor with appropriate traps.</p></div>
-   <div class="card"><div class="card-title">4. Biological Control</div><p class="card-sub">Conserve beneficial organisms and use approved biological control agents appropriate to the pest.</p></div>
-   <div class="card"><div class="card-title">5. Botanical Control</div><p class="card-sub">Consider registered botanical products where supported by crop-specific recommendations.</p></div>
-   <div class="card"><div class="card-title">6. Responsible Chemical Control</div><p class="card-sub">Use registered pesticides only when justified by monitoring and official recommendations. Rotate modes of action as directed by resistance-management guidance.</p></div>
-  </div>
-  <div class="notice"><b>IPM principle:</b> Prevention and monitoring come first. Chemical intervention should be justified by pest identification, economic thresholds and local agricultural guidance.</div>
- </section>
+<div class="card">
+<div class="icon">🌱</div>
+<h3>Organic Farming</h3>
+<p>Discover compost, neem-based practices and sustainable methods.</p>
+<br>
+<button class="green-btn" onclick="openPage('organic')">Explore</button>
+</div>
 
- <!-- WEATHER -->
- <section class="page" id="weather">
-  <div class="page-heading"><div><h1>Live Weather Advisory</h1><p>Weather information to support agricultural planning.</p></div><span class="badge good">OPEN-METEO</span></div>
-  <div class="card">
-   <div class="form-grid">
-    <div class="field"><label>Search City / Location</label><input id="cityInput" value="Mysuru" placeholder="Enter city name"></div>
-    <div class="field" style="justify-content:end"><button class="primary" onclick="getWeather()">Get Live Weather</button></div>
-   </div>
-   <div id="weatherBox" style="margin-top:20px">
-    <div class="empty">Loading weather information...</div>
-   </div>
-  </div>
-  <div class="card" style="margin-top:20px">
-   <div class="card-title">Agricultural Weather Precautions</div>
-   <div class="grid grid-3">
-    <div><i class="fa-solid fa-cloud-rain" style="color:var(--green);font-size:22px"></i><h3 style="font-size:12px;margin:10px 0">Rainfall</h3><p class="card-sub">Check rainfall forecasts before field operations and follow pesticide label restrictions.</p></div>
-    <div><i class="fa-solid fa-wind" style="color:var(--green);font-size:22px"></i><h3 style="font-size:12px;margin:10px 0">Wind</h3><p class="card-sub">Avoid spraying in conditions that create drift. Follow product label instructions.</p></div>
-    <div><i class="fa-solid fa-temperature-high" style="color:var(--green);font-size:22px"></i><h3 style="font-size:12px;margin:10px 0">Temperature</h3><p class="card-sub">Monitor heat stress and adjust irrigation and field activities appropriately.</p></div>
-   </div>
-  </div>
- </section>
+</div>
 
- <!-- ACADEMY -->
- <section class="page" id="academy">
-  <div class="page-heading"><div><h1>Organic Farming Academy</h1><p>Learn sustainable farming practices.</p></div></div>
-  <div class="grid grid-3">
-   <div class="card feature-card"><i class="fa-solid fa-mountain-sun"></i><h3>Soil Conservation</h3><p>Learn mulching, cover cropping, erosion prevention and organic matter management.</p></div>
-   <div class="card feature-card"><i class="fa-solid fa-recycle"></i><h3>Vermicomposting</h3><p>Understand compost preparation using earthworms and suitable organic materials.</p></div>
-   <div class="card feature-card"><i class="fa-solid fa-seedling"></i><h3>Organic Cultivation</h3><p>Learn crop rotation, organic nutrient management and approved organic production practices.</p></div>
-   <div class="card feature-card"><i class="fa-solid fa-bug"></i><h3>Natural Pest Management</h3><p>Identify beneficial organisms and understand biological control.</p></div>
-   <div class="card feature-card"><i class="fa-solid fa-droplet"></i><h3>Water Management</h3><p>Explore efficient irrigation, rainwater harvesting and moisture conservation.</p></div>
-   <div class="card feature-card"><i class="fa-solid fa-certificate"></i><h3>Organic Certification</h3><p>Learn about India's PGS-India and NPOP certification systems.</p></div>
-  </div>
- </section>
+<div class="card">
+<h2>👨‍🌾 How to use AGROSHIELD?</h2>
+<p>1. Select your crop.</p>
+<p>2. Tell us what you know about your soil.</p>
+<p>3. Check your local weather.</p>
+<p>4. Get basic farming suggestions.</p>
+<p>5. Download your farming report as a PDF.</p>
 
- <!-- CALENDAR -->
- <section class="page" id="calendar">
-  <div class="page-heading"><div><h1>Crop Calendar</h1><p>Plan and record your agricultural activities.</p></div></div>
-  <div class="card">
-   <div class="card-title">Add Farming Schedule</div>
-   <form id="calendarForm">
-    <div class="form-grid">
-     <div class="field"><label>Activity</label><select id="calActivity"><option>Land Preparation</option><option>Sowing</option><option>Irrigation</option><option>Weeding</option><option>Soil Testing</option><option>Harvesting</option><option>Crop Inspection</option></select></div>
-     <div class="field"><label>Crop</label><input id="calCrop" placeholder="Enter crop name" required></div>
-     <div class="field"><label>Date</label><input type="date" id="calDate" required></div>
-     <div class="field"><label>Notes</label><input id="calNotes" placeholder="Additional information"></div>
-    </div>
-    <div class="form-actions"><button class="primary">Add Schedule</button></div>
-   </form>
-  </div>
-  <div class="card" style="margin-top:20px"><div class="card-title">Upcoming & Planned Activities</div><div class="table-wrap"><table><thead><tr><th>Activity</th><th>Crop</th><th>Date</th><th>Notes</th><th>Action</th></tr></thead><tbody id="calendarRows"></tbody></table></div></div>
- </section>
+<div class="success">
+<strong>Important:</strong> You do not need to know pH, calcium,
+iron or phosphorus values to use the basic soil guidance.
+</div>
+</div>
 
- <!-- TRACKER -->
- <section class="page" id="tracker">
-  <div class="page-heading"><div><h1>Organic Farming Tracker</h1><p>Monitor your sustainable farming activities.</p></div></div>
-  <div class="grid grid-2">
-   <div class="card">
-    <div class="card-title">Record Organic Activity</div>
-    <form id="trackerForm">
-     <div class="field"><label>Activity Type</label><select id="trackType"><option>Composting</option><option>Crop Rotation</option><option>Biological Pest Control</option><option>Organic Fertilizer</option><option>Water Conservation</option><option>Mulching</option><option>Beneficial Insect Conservation</option></select></div>
-     <div class="field" style="margin-top:14px"><label>Activity Date</label><input type="date" id="trackDate" required></div>
-     <div class="field" style="margin-top:14px"><label>Description</label><textarea id="trackNotes" placeholder="Describe the activity"></textarea></div>
-     <button class="primary" style="margin-top:15px">Save Activity</button>
-    </form>
-   </div>
-   <div class="card">
-    <div class="card-title">Organic Progress</div>
-    <h1 id="trackerPercent" style="font-size:42px;color:var(--green)">0%</h1>
-    <p class="card-sub">Based on your recorded activities, not a certified organic status.</p>
-    <div class="progress"><span id="trackerProgress" style="width:0%"></span></div>
-    <hr>
-    <p class="card-sub">Every recorded activity contributes to tracking your sustainable farming journey.</p>
-   </div>
-  </div>
-  <div class="card" style="margin-top:20px"><div class="card-title">Activity History</div><div id="trackerHistory"></div></div>
- </section>
+</section>
 
- <!-- REPORTS -->
- <section class="page" id="reports">
-  <div class="page-heading"><div><h1>Reports & History</h1><p>View and export your saved farming information.</p></div><button class="primary" onclick="downloadReport()"><i class="fa-solid fa-download"></i> Download Report</button></div>
-  <div class="grid grid-3">
-   <div class="card stat"><div><p>Soil Records</p><h2 id="rSoil">0</h2></div><div class="stat-icon"><i class="fa-solid fa-flask"></i></div></div>
-   <div class="card stat"><div><p>Calendar Records</p><h2 id="rCalendar">0</h2></div><div class="stat-icon"><i class="fa-solid fa-calendar"></i></div></div>
-   <div class="card stat"><div><p>Organic Activities</p><h2 id="rTracker">0</h2></div><div class="stat-icon"><i class="fa-solid fa-leaf"></i></div></div>
-  </div>
-  <div class="card" style="margin-top:20px">
-   <div class="card-title">Saved Soil Analysis</div>
-   <div class="table-wrap"><table><thead><tr><th>Field</th><th>Crop</th><th>pH</th><th>Assessment</th><th>Date</th></tr></thead><tbody id="soilRows"></tbody></table></div>
-  </div>
- </section>
 
- <!-- SETTINGS -->
- <section class="page" id="settings">
-  <div class="page-heading"><div><h1>Application Settings</h1><p>Manage your application preferences.</p></div></div>
-  <div class="grid grid-2">
-   <div class="card">
-    <div class="card-title">Appearance</div>
-    <p class="card-sub">Choose your preferred application appearance.</p>
-    <button class="secondary" style="margin-top:15px" onclick="toggleTheme()">Switch Dark / Light Theme</button>
-    <hr>
-    <div class="card-title">Language</div>
-    <button class="primary" onclick="toggleLanguage()">Switch English / ಕನ್ನಡ</button>
-   </div>
-   <div class="card">
-    <div class="card-title">Data Management</div>
-    <p class="card-sub">Your farming records are stored locally in this browser.</p>
-    <button class="secondary" style="margin-top:15px" onclick="downloadReport()">Export My Data</button>
-    <hr>
-    <button class="secondary" onclick="clearData()" style="color:#d34b4b">Clear All Application Data</button>
-   </div>
-  </div>
-  <div class="card" style="margin-top:20px">
-   <div class="card-title">About AGROSHIELD</div>
-   <p class="card-sub">AGROSHIELD is an educational agricultural advisory application designed to promote responsible pesticide use, soil health awareness and sustainable organic farming practices.</p>
-   <hr>
-   <p class="card-sub">Version 1.0 | Single-file GitHub Pages application</p>
-  </div>
- </section>
+<!-- SOIL ANALYSIS -->
 
- </div>
- <footer>© 2026 AGROSHIELD | Smart Agriculture & Sustainable Farming</footer>
+<section id="soil" class="page">
+
+<h1>🌿 Simple Soil Check</h1>
+
+<p class="subtitle">
+Answer simple questions about your field. You do not need to know
+technical soil laboratory values.
+</p>
+
+<div class="card">
+
+<h2>Step 1: Your Field Details</h2>
+
+<div class="form-grid">
+
+<div>
+<label>Field / Farm Name</label>
+<input id="fieldName" placeholder="Example: My Farm">
+</div>
+
+<div>
+<label>Which crop do you grow?</label>
+<select id="soilCrop">
+<option>Rice</option>
+<option>Tomato</option>
+<option>Maize</option>
+<option>Ragi</option>
+<option>Chilli</option>
+<option>Groundnut</option>
+<option>Cotton</option>
+<option>Sugarcane</option>
+<option>Onion</option>
+<option>Other</option>
+</select>
+</div>
+
+<div>
+<label>What type of soil do you have?</label>
+<select id="soilType">
+<option value="unknown">I don't know</option>
+<option value="red">Red soil</option>
+<option value="black">Black soil</option>
+<option value="sandy">Sandy soil</option>
+<option value="clay">Clay soil</option>
+<option value="loamy">Loamy soil</option>
+</select>
+</div>
+
+<div>
+<label>How does your soil feel?</label>
+<select id="soilFeel">
+<option value="unknown">I don't know</option>
+<option value="dry">Very dry</option>
+<option value="normal">Normal</option>
+<option value="wet">Usually wet</option>
+<option value="hard">Hard and compact</option>
+</select>
+</div>
+
+<div>
+<label>How is plant growth in your field?</label>
+<select id="plantGrowth">
+<option value="unknown">Not sure</option>
+<option value="good">Plants grow well</option>
+<option value="yellow">Leaves turn yellow</option>
+<option value="weak">Plants grow slowly</option>
+<option value="dry">Plants dry quickly</option>
+</select>
+</div>
+
+<div>
+<label>How is water availability?</label>
+<select id="waterSupply">
+<option>Medium</option>
+<option>Good</option>
+<option>Low</option>
+<option>Rainfed</option>
+</select>
+</div>
+
+</div>
+
+<div class="notice">
+<strong>Don't know your soil type?</strong><br>
+No problem! Select "I don't know". AGROSHIELD will still provide
+basic guidance based on the information you know.
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>Step 2: Soil Test Values (Optional)</h2>
+
+<p class="small">
+Only enter these values if they are available on your soil health card
+or laboratory report.
+</p>
+
+<div class="form-grid">
+
+<div>
+<label>Soil pH</label>
+<input id="ph" type="number" step="0.1" placeholder="Example: 6.5">
+</div>
+
+<div>
+<label>Phosphorus</label>
+<input id="phosphorus" type="number" placeholder="Optional">
+</div>
+
+<div>
+<label>Potassium</label>
+<input id="potassium" type="number" placeholder="Optional">
+</div>
+
+<div>
+<label>Calcium</label>
+<input id="calcium" type="number" placeholder="Optional">
+</div>
+
+<div>
+<label>Iron</label>
+<input id="iron" type="number" placeholder="Optional">
+</div>
+
+<div>
+<label>Nitrogen</label>
+<input id="nitrogen" type="number" placeholder="Optional">
+</div>
+
+</div>
+
+<div class="notice">
+<strong>What if I don't know these numbers?</strong><br>
+Leave all the boxes empty. These values are not compulsory.
+Do not enter guessed values as actual laboratory results.
+</div>
+
+<h3>Want to see an example?</h3>
+
+<button class="outline-btn" onclick="loadSampleSoil()">Load Example Values</button>
+<button class="outline-btn" onclick="clearSoil()">Clear Values</button>
+
+<p class="help">
+Example values are only for demonstration. They do not represent
+your actual field.
+</p>
+
+<br>
+<button class="green-btn" onclick="analyzeSoil()">Check My Soil 🌱</button>
+
+<div id="soilResult"></div>
+
+</div>
+
+</section>
+
+
+<!-- WEATHER -->
+
+<section id="weather" class="page">
+
+<h1>🌦 Weather Report</h1>
+
+<p class="subtitle">
+Check current weather and upcoming conditions for your farming area.
+</p>
+
+<div class="card">
+
+<label>Enter your village, town or city</label>
+
+<div class="form-grid">
+<div>
+<input id="weatherLocation" value="Mysuru" placeholder="Example: Mysuru">
+</div>
+<div>
+<button class="green-btn" onclick="getWeather()">Get Weather</button>
+</div>
+<div>
+<button class="outline-btn" onclick="useMyLocation()">📍 Use My Location</button>
+</div>
+</div>
+
+<p class="help">
+Allow location permission when your phone asks for it.
+</p>
+
+<div id="weatherStatus" class="small"></div>
+
+</div>
+
+<div id="weatherResult">
+
+<div class="card">
+<h3>Weather information will appear here.</h3>
+<p>Enter your location and tap Get Weather.</p>
+</div>
+
+</div>
+
+</section>
+
+
+<!-- CROPS -->
+
+<section id="crops" class="page">
+
+<h1>🌾 Crop Guide</h1>
+<p class="subtitle">Basic information for commonly grown crops.</p>
+
+<div class="grid" id="cropCards"></div>
+
+</section>
+
+
+<!-- DISEASE -->
+
+<section id="disease" class="page">
+
+<h1>🍃 Crop Health Help</h1>
+
+<p class="subtitle">
+Select the symptoms you observe in your plants.
+This gives basic guidance, not a confirmed diagnosis.
+</p>
+
+<div class="card">
+
+<label>Select your crop</label>
+
+<select id="diseaseCrop">
+<option>Rice</option>
+<option>Tomato</option>
+<option>Chilli</option>
+<option>Maize</option>
+<option>Groundnut</option>
+<option>Cotton</option>
+<option>Other</option>
+</select>
+
+<label>What do you observe?</label>
+
+<select id="symptom">
+<option value="yellow">Leaves turning yellow</option>
+<option value="spots">Brown or black spots</option>
+<option value="holes">Holes in leaves</option>
+<option value="curl">Leaves curling</option>
+<option value="wilt">Plant wilting</option>
+<option value="white">White powder on leaves</option>
+</select>
+
+<br><br>
+
+<button class="green-btn" onclick="checkDisease()">Get Guidance</button>
+
+<div id="diseaseResult"></div>
+
+</div>
+
+<div class="notice">
+A symptom alone cannot confirm a crop disease. Different diseases,
+pests, nutrient deficiencies and water problems can look similar.
+For serious damage, consult a local agricultural officer.
+</div>
+
+</section>
+
+
+<!-- PESTICIDE -->
+
+<section id="pesticide" class="page">
+
+<h1>🧴 Pest Advisory</h1>
+
+<p class="subtitle">
+Learn how to manage crop pests safely and responsibly.
+</p>
+
+<div class="card">
+
+<h2>Before using pesticides</h2>
+
+<div class="success">
+1. Identify the pest correctly.<br><br>
+2. Check whether the damage is serious enough to require treatment.<br><br>
+3. Prefer prevention and Integrated Pest Management (IPM).<br><br>
+4. Use only products registered for the crop and target pest.<br><br>
+5. Follow the product label and local agricultural recommendations.
+</div>
+
+<h3>Important safety precautions</h3>
+
+<ul style="padding-left:20px;line-height:2">
+<li>Wear recommended protective equipment.</li>
+<li>Never mix chemicals without label instructions.</li>
+<li>Do not spray during strong winds.</li>
+<li>Keep children and animals away from treated areas.</li>
+<li>Observe the label's waiting period before harvesting.</li>
+<li>Never reuse pesticide containers.</li>
+</ul>
+
+<div class="notice">
+AGROSHIELD does not invent pesticide doses or recommend a chemical
+without verified crop-and-pest information. Always follow the
+registered product label and local agricultural expert guidance.
+</div>
+
+</div>
+
+</section>
+
+
+<!-- ORGANIC -->
+
+<section id="organic" class="page">
+
+<h1>🌱 Organic Farming Solutions</h1>
+
+<p class="subtitle">
+Simple practices that help farmers reduce unnecessary chemical use.
+</p>
+
+<div class="grid">
+
+<div class="card">
+<div class="icon">🍂</div>
+<h3>Compost</h3>
+<p>Use well-decomposed compost to improve soil organic matter.</p>
+</div>
+
+<div class="card">
+<div class="icon">🌿</div>
+<h3>Neem-based products</h3>
+<p>Use suitable registered neem-based products according to their labels.</p>
+</div>
+
+<div class="card">
+<div class="icon">🌾</div>
+<h3>Crop Rotation</h3>
+<p>Rotate suitable crops to help break pest and disease cycles.</p>
+</div>
+
+<div class="card">
+<div class="icon">🐞</div>
+<h3>Beneficial Insects</h3>
+<p>Protect natural enemies that help control crop pests.</p>
+</div>
+
+<div class="card">
+<div class="icon">💧</div>
+<h3>Water Management</h3>
+<p>Use water efficiently and avoid unnecessary waterlogging.</p>
+</div>
+
+<div class="card">
+<div class="icon">🌱</div>
+<h3>Mulching</h3>
+<p>Suitable mulch can help conserve soil moisture and suppress weeds.</p>
+</div>
+
+</div>
+
+<div class="notice">
+Organic does not automatically mean harmless. Use biological and
+botanical products according to their approved instructions.
+</div>
+
+</section>
+
+
+<!-- CALENDAR -->
+
+<section id="calendar" class="page">
+
+<h1>📅 Farming Calendar</h1>
+
+<p class="subtitle">Save important activities for your farm.</p>
+
+<div class="card">
+
+<label>Activity</label>
+<input id="activityName" placeholder="Example: Apply compost">
+
+<label>Crop</label>
+<input id="activityCrop" placeholder="Example: Rice">
+
+<label>Date</label>
+<input id="activityDate" type="date">
+
+<label>Notes</label>
+<input id="activityNotes" placeholder="Optional details">
+
+<br><br>
+
+<button class="green-btn" onclick="saveActivity()">Save Activity</button>
+
+</div>
+
+<div class="card">
+<h2>Saved Activities</h2>
+<div id="activityList"></div>
+</div>
+
+</section>
+
+
+<!-- REPORTS -->
+
+<section id="reports" class="page">
+
+<h1>📄 Reports & History</h1>
+
+<p class="subtitle">
+View your saved farming information and download a PDF report.
+</p>
+
+<div class="card">
+
+<h2>Your Farming Records</h2>
+
+<div id="reportSummary"></div>
+
+<br>
+
+<button class="green-btn" onclick="downloadPDF()">⬇ Download PDF Report</button>
+
+<button class="outline-btn" onclick="clearHistory()">Clear Saved Records</button>
+
+</div>
+
+<div class="notice">
+Your records are saved in your browser on this device.
+Clearing browser storage or changing devices may remove them.
+</div>
+
+</section>
+
 </main>
 </div>
 
-<div class="toast" id="toast"></div>
+<footer>
+AGROSHIELD © 2026 | Smart Agriculture & Organic Farming Awareness System
+<br><br>
+Educational guidance only. Confirm important farming decisions with
+your local agricultural department or qualified expert.
+</footer>
+
 
 <script>
-// ========================================
-// AGROSHIELD APPLICATION
-// ========================================
 
-const $=id=>document.getElementById(id);
-const getData=(key)=>JSON.parse(localStorage.getItem("agro_"+key)||"[]");
-const setData=(key,data)=>localStorage.setItem("agro_"+key,JSON.stringify(data));
+/* BASIC NAVIGATION */
 
-let currentLanguage=localStorage.getItem("agro_language")||"en";
-let currentPage="dashboard";
-let activityChart=null;
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
 
-function toast(message){
- const t=$("toast");
- t.textContent=message;
- t.classList.add("show");
- setTimeout(()=>t.classList.remove("show"),2800);
+ document.querySelectorAll(".sidebar button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+
+ if(id==="reports")updateReports();
+ if(id==="calendar")displayActivities();
+
+ window.scrollTo(0,0);
+}
+
+function openPage(id){
+ const buttons=document.querySelectorAll(".sidebar button");
+ const ids=["dashboard","soil","weather","crops","disease","pesticide","organic","calendar","reports"];
+ const index=ids.indexOf(id);
+ showPage(id,buttons[index]);
 }
 
 function toggleMenu(){
- $("sidebar").classList.toggle("open");
+ document.getElementById("sidebar").classList.toggle("open");
 }
 
-function showPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
- const page=$(id);
- if(!page)return;
- page.classList.add("active");
- currentPage=id;
- const nav=document.querySelector(`[data-page="${id}"]`);
- if(nav)nav.classList.add("active");
- $("topTitle").textContent=nav?nav.innerText.trim():id;
- $("sidebar").classList.remove("open");
- if(id==="reports")renderReports();
- if(id==="calendar")renderCalendar();
- if(id==="tracker")renderTracker();
- if(id==="dashboard")updateDashboard();
+
+/* LOCAL STORAGE */
+
+function read(key){
+ try{return JSON.parse(localStorage.getItem(key)||"[]")}
+ catch(e){return []}
 }
 
-document.querySelectorAll(".nav-btn").forEach(btn=>{
- btn.addEventListener("click",()=>showPage(btn.dataset.page));
-});
-
-function toggleTheme(){
- document.body.classList.toggle("dark");
- const dark=document.body.classList.contains("dark");
- localStorage.setItem("agro_theme",dark?"dark":"light");
- $("themeIcon").className=dark?"fa-solid fa-sun":"fa-solid fa-moon";
- if(activityChart)activityChart.update();
+function save(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
 }
 
-if(localStorage.getItem("agro_theme")==="dark"){
- document.body.classList.add("dark");
- $("themeIcon").className="fa-solid fa-sun";
+let latestSoil=null;
+let latestWeather=null;
+
+try{
+ latestSoil=JSON.parse(localStorage.getItem("agro_soil")||"null");
+ latestWeather=JSON.parse(localStorage.getItem("agro_weather")||"null");
+}catch(e){}
+
+const records=()=>read("agro_activities");
+
+
+/* SOIL ANALYSIS */
+
+function loadSampleSoil(){
+
+ document.getElementById("ph").value="6.5";
+ document.getElementById("phosphorus").value="25";
+ document.getElementById("potassium").value="150";
+ document.getElementById("calcium").value="800";
+ document.getElementById("iron").value="5";
+ document.getElementById("nitrogen").value="250";
+
+ document.getElementById("soilType").value="red";
+ document.getElementById("soilFeel").value="normal";
+ document.getElementById("plantGrowth").value="good";
+
+ document.getElementById("soilResult").innerHTML=
+ '<div class="notice">Example values loaded. These are demonstration values only. They are NOT your actual soil test results.</div>';
 }
 
-// LANGUAGE
-const translations={
- "Dashboard":"ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
- "Soil Analysis":"ಮಣ್ಣಿನ ವಿಶ್ಲೇಷಣೆ",
- "Crop Library":"ಬೆಳೆ ಮಾಹಿತಿ",
- "Disease Detection":"ರೋಗ ಪತ್ತೆ",
- "Pesticide Advisory":"ಕೀಟನಾಶಕ ಸಲಹೆ",
- "Organic Alternatives":"ಸಾವಯವ ಪರ್ಯಾಯಗಳು",
- "IPM Guidance":"ಸಮಗ್ರ ಕೀಟ ನಿರ್ವಹಣೆ",
- "Weather Advisory":"ಹವಾಮಾನ ಮಾಹಿತಿ",
- "Farming Academy":"ಕೃಷಿ ಶಿಕ್ಷಣ",
- "Crop Calendar":"ಬೆಳೆ ಕ್ಯಾಲೆಂಡರ್",
- "Organic Tracker":"ಸಾವಯವ ಟ್ರ್ಯಾಕರ್",
- "Reports & History":"ವರದಿಗಳು ಮತ್ತು ಇತಿಹಾಸ",
- "Settings":"ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
- "Analyse Soil":"ಮಣ್ಣನ್ನು ವಿಶ್ಲೇಷಿಸಿ",
- "Search crops...":"ಬೆಳೆಗಳನ್ನು ಹುಡುಕಿ...",
- "Get Live Weather":"ಹವಾಮಾನ ಪಡೆಯಿರಿ",
- "Download Report":"ವರದಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
- "Switch Dark / Light Theme":"ಥೀಮ್ ಬದಲಾಯಿಸಿ",
- "Switch English / ಕನ್ನಡ":"ಭಾಷೆ ಬದಲಾಯಿಸಿ",
- "Welcome to AGROSHIELD 🌱":"AGROSHIELD ಗೆ ಸ್ವಾಗತ 🌱",
- "Weather Overview":"ಹವಾಮಾನ ಅವಲೋಕನ",
- "Quick Agricultural Tools":"ತ್ವರಿತ ಕೃಷಿ ಉಪಕರಣಗಳು"
-};
-
-function toggleLanguage(){
- currentLanguage=currentLanguage==="en"?"kn":"en";
- localStorage.setItem("agro_language",currentLanguage);
- $("langBtn").textContent=currentLanguage==="en"?"ಕನ್ನಡ":"English";
- document.querySelectorAll("[data-en]").forEach(el=>{
-  el.textContent=currentLanguage==="en"?el.dataset.en:el.dataset.kn;
+function clearSoil(){
+ ["ph","phosphorus","potassium","calcium","iron","nitrogen"].forEach(id=>{
+  document.getElementById(id).value="";
  });
- document.querySelectorAll(".nav-btn span").forEach(el=>{
-  const english=el.dataset.en;
-  if(english)el.textContent=currentLanguage==="en"?english:(el.dataset.kn||english);
- });
- document.querySelectorAll(".nav-btn").forEach(btn=>{
-  const span=btn.querySelector("span");
-  if(span)span.textContent=currentLanguage==="en"?(span.dataset.en||span.textContent):(span.dataset.kn||span.textContent);
- });
- $("topTitle").textContent=currentLanguage==="en"?
- (document.querySelector(`[data-page="${currentPage}"] span`)?.dataset.en||"Dashboard"):
- (document.querySelector(`[data-page="${currentPage}"] span`)?.dataset.kn||"ಡ್ಯಾಶ್‌ಬೋರ್ಡ್");
- toast(currentLanguage==="kn"?"ಕನ್ನಡ ಭಾಷೆ ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ":"English language selected");
+
+ document.getElementById("soilResult").innerHTML="";
 }
 
-if(currentLanguage==="kn"){
- $("langBtn").textContent="English";
- document.querySelectorAll("[data-en]").forEach(el=>el.textContent=el.dataset.kn);
+function analyzeSoil(){
+
+ const val=id=>document.getElementById(id).value.trim();
+
+ const soil={
+  field:val("fieldName")||"My Farm",
+  crop:val("soilCrop"),
+  type:document.getElementById("soilType").value,
+  feel:document.getElementById("soilFeel").value,
+  growth:document.getElementById("plantGrowth").value,
+  water:document.getElementById("waterSupply").value,
+  ph:val("ph"),
+  phosphorus:val("phosphorus"),
+  potassium:val("potassium"),
+  calcium:val("calcium"),
+  iron:val("iron"),
+  nitrogen:val("nitrogen"),
+  date:new Date().toLocaleDateString()
+ };
+
+ let advice=[];
+
+ if(soil.type==="unknown")
+  advice.push("Your soil type is not recorded. A local soil testing service can help identify it.");
+
+ if(soil.feel==="dry")
+  advice.push("Your soil feels very dry. Check irrigation frequency and consider suitable moisture conservation practices.");
+
+ if(soil.feel==="wet")
+  advice.push("Your soil is often wet. Check field drainage and avoid unnecessary waterlogging.");
+
+ if(soil.feel==="hard")
+  advice.push("Hard soil may restrict root growth. Consider suitable organic matter management and seek local advice.");
+
+ if(soil.growth==="yellow")
+  advice.push("Yellow leaves can have several causes, including nutrient deficiency, water stress and disease. Check the crop carefully before applying fertilizer.");
+
+ if(soil.growth==="weak")
+  advice.push("Slow plant growth may be related to soil fertility, water, pests or disease. A soil test can help identify the cause.");
+
+ if(soil.growth==="dry")
+  advice.push("Check soil moisture and irrigation. Drying plants may also need inspection for root or disease problems.");
+
+ if(soil.growth==="good")
+  advice.push("Your plants are reported to be growing well. Continue regular field monitoring.");
+
+ if(soil.ph){
+  let p=Number(soil.ph);
+  if(p<5.5)advice.push("The entered pH is acidic. Ask a soil testing laboratory or agricultural officer about suitable correction.");
+  else if(p>7.5)advice.push("The entered pH is alkaline. Ask for soil-test-based nutrient management advice.");
+  else advice.push("The entered pH is within a commonly suitable range for many crops. Crop-specific requirements can differ.");
+ }
+
+ if(!soil.ph && !soil.calcium && !soil.iron && !soil.phosphorus && !soil.nitrogen)
+  advice.push("No laboratory values were entered. This is a basic field observation, not a laboratory soil analysis.");
+
+ if(soil.water==="Low" || soil.water==="Rainfed")
+  advice.push("Use suitable moisture conservation methods and select crops suited to local water availability.");
+
+ if(!advice.length)
+  advice.push("Continue observing your field and obtain a soil test when possible for more accurate nutrient recommendations.");
+
+ latestSoil=soil;
+ localStorage.setItem("agro_soil",JSON.stringify(soil));
+
+ const valueText=(name,v)=>v?name+": "+v:"Not provided";
+
+ document.getElementById("soilResult").innerHTML=`
+ <div class="result">
+ <h2>🌱 Your Soil Guidance</h2>
+ <p><strong>Field:</strong> ${escapeHTML(soil.field)}</p>
+ <p><strong>Crop:</strong> ${escapeHTML(soil.crop)}</p>
+ <p><strong>Soil type:</strong> ${soil.type==="unknown"?"Not known":escapeHTML(soil.type)}</p>
+ <hr style="margin:12px 0;border:0;border-top:1px solid #d5eadb">
+ <h3>Optional Laboratory Values</h3>
+ <p>${valueText("pH",soil.ph)}</p>
+ <p>${valueText("Phosphorus",soil.phosphorus)}</p>
+ <p>${valueText("Potassium",soil.potassium)}</p>
+ <p>${valueText("Calcium",soil.calcium)}</p>
+ <p>${valueText("Iron",soil.iron)}</p>
+ <p>${valueText("Nitrogen",soil.nitrogen)}</p>
+ <hr style="margin:12px 0;border:0;border-top:1px solid #d5eadb">
+ <h3>Suggestions</h3>
+ ${advice.map(a=>"<p>✓ "+escapeHTML(a)+"</p>").join("")}
+ <p class="small">This is general educational guidance. It is not a laboratory diagnosis.</p>
+ </div>`;
+
 }
 
-// CROPS
+
+/* WEATHER SERVICE */
+
+function weatherDescription(code){
+
+ const descriptions={
+  0:"Clear sky",
+  1:"Mainly clear",
+  2:"Partly cloudy",
+  3:"Overcast",
+  45:"Fog",
+  48:"Fog",
+  51:"Light drizzle",
+  53:"Drizzle",
+  55:"Heavy drizzle",
+  61:"Light rain",
+  63:"Rain",
+  65:"Heavy rain",
+  71:"Light snowfall",
+  73:"Snowfall",
+  75:"Heavy snowfall",
+  80:"Rain showers",
+  81:"Rain showers",
+  82:"Heavy rain showers",
+  95:"Thunderstorm",
+  96:"Thunderstorm with hail",
+  99:"Thunderstorm with hail"
+ };
+
+ return descriptions[code]||"Weather conditions";
+}
+
+async function getWeather(){
+
+ const place=document.getElementById("weatherLocation").value.trim();
+
+ if(!place){
+  alert("Please enter your village or city.");
+  return;
+ }
+
+ document.getElementById("weatherStatus").innerText="Finding location and fetching weather...";
+
+ try{
+
+  const geoURL="https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(place)+"&count=1&language=en&format=json";
+
+  const geoResponse=await fetch(geoURL);
+  if(!geoResponse.ok)throw new Error("Location service unavailable");
+
+  const geo=await geoResponse.json();
+
+  if(!geo.results || !geo.results.length)
+   throw new Error("Location not found. Try another nearby town or city.");
+
+  const loc=geo.results[0];
+
+  await fetchWeatherCoordinates(
+   loc.latitude,
+   loc.longitude,
+   loc.name+(loc.admin1?", "+loc.admin1:"")
+  );
+
+ }catch(err){
+  document.getElementById("weatherStatus").innerText="Weather error: "+err.message;
+ }
+
+}
+
+async function fetchWeatherCoordinates(lat,lon,name){
+
+ document.getElementById("weatherStatus").innerText="Loading weather data...";
+
+ try{
+
+  const url=
+   "https://api.open-meteo.com/v1/forecast?latitude="+lat+
+   "&longitude="+lon+
+   "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m"+
+   "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code"+
+   "&timezone=auto&forecast_days=5";
+
+  const response=await fetch(url);
+
+  if(!response.ok)throw new Error("Weather service did not respond.");
+
+  const data=await response.json();
+
+  if(!data.current)throw new Error("Weather data unavailable.");
+
+  latestWeather={
+   location:name,
+   temperature:data.current.temperature_2m,
+   humidity:data.current.relative_humidity_2m,
+   feels:data.current.apparent_temperature,
+   rain:data.current.precipitation,
+   wind:data.current.wind_speed_10m,
+   description:weatherDescription(data.current.weather_code),
+   date:new Date().toLocaleString(),
+   daily:data.daily
+  };
+
+  localStorage.setItem("agro_weather",JSON.stringify(latestWeather));
+
+  displayWeather(latestWeather);
+
+  document.getElementById("weatherStatus").innerText=
+   "Weather updated successfully for "+name;
+
+ }catch(err){
+  document.getElementById("weatherStatus").innerText=
+   "Unable to load weather: "+err.message+
+   " Please check your internet connection and try again.";
+ }
+
+}
+
+function displayWeather(w){
+
+ const daily=w.daily;
+
+ let forecast="";
+
+ if(daily && daily.time){
+
+  for(let i=0;i<daily.time.length;i++){
+
+   forecast+=`
+   <tr>
+    <td>${escapeHTML(daily.time[i])}</td>
+    <td>${weatherDescription(daily.weather_code[i])}</td>
+    <td>${daily.temperature_2m_min[i]}°C</td>
+    <td>${daily.temperature_2m_max[i]}°C</td>
+    <td>${daily.precipitation_probability_max[i]??"—"}%</td>
+   </tr>`;
+  }
+ }
+
+ document.getElementById("weatherResult").innerHTML=`
+
+ <div class="weather-main">
+  <h2>📍 ${escapeHTML(w.location)}</h2>
+  <p>Current Weather</p>
+  <div class="weather-temp">${w.temperature}°C</div>
+  <h3>${escapeHTML(w.description)}</h3>
+  <p>Updated: ${escapeHTML(w.date)}</p>
+ </div>
+
+ <div class="weather-grid">
+
+  <div class="weather-box">💧 Humidity<strong>${w.humidity}%</strong></div>
+  <div class="weather-box">🌡 Feels Like<strong>${w.feels}°C</strong></div>
+  <div class="weather-box">🌧 Rain<strong>${w.rain} mm</strong></div>
+  <div class="weather-box">💨 Wind<strong>${w.wind} km/h</strong></div>
+
+ </div>
+
+ <div class="card" style="margin-top:18px">
+ <h2>📅 5-Day Weather Forecast</h2>
+ <div style="overflow-x:auto">
+ <table>
+ <thead>
+ <tr>
+ <th>Date</th>
+ <th>Condition</th>
+ <th>Min</th>
+ <th>Max</th>
+ <th>Rain Chance</th>
+ </tr>
+ </thead>
+ <tbody>${forecast}</tbody>
+ </table>
+ </div>
+ </div>
+
+ <div class="notice">
+ Weather information is provided by Open-Meteo. Forecasts are estimates.
+ Check local conditions before irrigation, spraying or harvesting.
+ </div>`;
+
+}
+
+function useMyLocation(){
+
+ if(!navigator.geolocation){
+  alert("Location is not supported by your browser.");
+  return;
+ }
+
+ document.getElementById("weatherStatus").innerText="Getting your location...";
+
+ navigator.geolocation.getCurrentPosition(
+  pos=>{
+   fetchWeatherCoordinates(
+    pos.coords.latitude,
+    pos.coords.longitude,
+    "Your Current Location"
+   );
+  },
+  err=>{
+   document.getElementById("weatherStatus").innerText=
+   "Location permission denied or unavailable. Enter your city name instead.";
+  },
+  {enableHighAccuracy:false,timeout:15000,maximumAge:300000}
+ );
+
+}
+
+
+/* CROP GUIDE */
+
 const crops=[
- {name:"Rice",kn:"ಭತ್ತ",season:"Kharif / Rabi",soil:"Clay and loamy soils",water:"High water requirement",tips:"Use healthy seedlings, appropriate spacing, balanced nutrients and regular pest monitoring."},
- {name:"Wheat",kn:"ಗೋಧಿ",season:"Rabi",soil:"Well-drained loamy soil",water:"Moderate water requirement",tips:"Use suitable varieties, timely sowing and balanced nutrient management."},
- {name:"Tomato",kn:"ಟೊಮೇಟೊ",season:"Multiple seasons",soil:"Well-drained loamy soil",water:"Regular moisture",tips:"Use disease-free seedlings, crop rotation and careful pest monitoring."},
- {name:"Maize",kn:"ಮೆಕ್ಕೆಜೋಳ",season:"Kharif / Rabi",soil:"Well-drained fertile soil",water:"Moderate water requirement",tips:"Maintain spacing, monitor fall armyworm and avoid excessive nitrogen."},
- {name:"Cotton",kn:"ಹತ್ತಿ",season:"Kharif",soil:"Deep black or loamy soil",water:"Moderate water requirement",tips:"Monitor sucking pests, conserve beneficial insects and follow IPM."},
- {name:"Sugarcane",kn:"ಕಬ್ಬು",season:"Long-duration crop",soil:"Deep fertile loamy soil",water:"High water requirement",tips:"Use healthy setts, balanced nutrients and efficient irrigation."},
- {name:"Ragi",kn:"ರಾಗಿ",season:"Kharif / Rabi",soil:"Red and loamy soils",water:"Relatively drought tolerant",tips:"Use suitable local varieties and maintain field sanitation."},
- {name:"Potato",kn:"ಆಲೂಗಡ್ಡೆ",season:"Rabi",soil:"Loose well-drained soil",water:"Moderate water requirement",tips:"Use certified seed tubers and monitor late blight symptoms."}
+ ["🌾","Rice","Needs suitable water management. Monitor leaves and stems regularly."],
+ ["🍅","Tomato","Monitor leaf spots, wilting and fruit damage. Use healthy seedlings."],
+ ["🌶️","Chilli","Inspect leaves for curling and pest activity."],
+ ["🌽","Maize","Monitor leaves, stems and crop growth."],
+ ["🌱","Ragi","Choose locally suitable varieties and manage weeds."],
+ ["🥜","Groundnut","Monitor soil moisture and leaf health."],
+ ["☁️","Cotton","Scout regularly for sucking pests and boll damage."],
+ ["🎋","Sugarcane","Use healthy planting material and monitor crop health."],
+ ["🧅","Onion","Check for leaf drying and thrips-like damage."]
 ];
 
-function renderCrops(){
- const search=($("cropSearch").value||"").toLowerCase();
- $("cropGrid").innerHTML=crops.filter(c=>(c.name+" "+c.kn).toLowerCase().includes(search)).map(c=>`
+document.getElementById("cropCards").innerHTML=crops.map(c=>`
  <div class="card">
- <div class="stat-icon"><i class="fa-solid fa-seedling"></i></div>
- <h3 style="font-size:16px;margin:13px 0">${c.name} / ${c.kn}</h3>
- <p class="card-sub"><b>Season:</b> ${c.season}</p>
- <p class="card-sub"><b>Soil:</b> ${c.soil}</p>
- <p class="card-sub"><b>Water:</b> ${c.water}</p>
- <hr><p class="card-sub">${c.tips}</p>
- </div>`).join("")||'<div class="empty">No matching crops found.</div>';
-}
-
-// SOIL ANALYSIS
-$("soilForm").addEventListener("submit",e=>{
- e.preventDefault();
- const ph=+$("ph").value;
- const n=+$("nitrogen").value;
- const p=+$("phosphorus").value;
- const k=+$("potassium").value;
- const carbon=+$("carbon").value||0;
- const ec=+$("ec").value||0;
- const moisture=+$("moisture").value||0;
-
- let findings=[];
- let score=0;
-
- if(ph<5.5){findings.push("Soil is acidic. Consider a laboratory-based lime requirement assessment.");}
- else if(ph>7.5){findings.push("Soil is alkaline. Check nutrient availability and consider expert guidance.");}
- else{findings.push("Soil pH is within a broadly suitable range for many crops.");score++;}
-
- if(n<280)findings.push("Nitrogen is below the illustrative screening threshold. Confirm crop-specific recommendations through soil testing.");
- else{findings.push("Nitrogen is at or above the illustrative screening threshold.");score++;}
-
- if(p<22)findings.push("Phosphorus is below the illustrative screening threshold.");
- else{findings.push("Phosphorus is at or above the illustrative screening threshold.");score++;}
-
- if(k<145)findings.push("Potassium is below the illustrative screening threshold.");
- else{findings.push("Potassium is at or above the illustrative screening threshold.");score++;}
-
- if(carbon>0&&carbon<0.5)findings.push("Low organic carbon may indicate a need to improve organic matter.");
- if(ec>2)findings.push("Elevated electrical conductivity may indicate salinity concerns. Seek a laboratory interpretation.");
- if(moisture>0&&moisture<20)findings.push("Recorded soil moisture is low. Check irrigation requirements.");
-
- const assessment=score>=3?"Generally favourable screening":score>=2?"Some parameters need attention":"Several parameters need attention";
-
- const record={
-  field:$("fieldName").value,crop:$("soilCrop").value,ph,n,p,k,carbon,ec,moisture,
-  assessment,date:new Date().toLocaleDateString()
- };
- let records=getData("soil");
- records.unshift(record);
- setData("soil",records);
-
- $("soilResult").innerHTML=`
- <span class="badge ${score>=3?"good":"warn"}">${assessment}</span>
- <h3 style="margin-top:14px">Soil Assessment Results</h3>
- <div class="grid grid-2">
-  <div><p class="card-sub">pH</p><h2>${ph}</h2></div>
-  <div><p class="card-sub">Screening Score</p><h2>${score}/4</h2></div>
+ <div class="icon">${c[0]}</div>
+ <h3>${c[1]}</h3>
+ <p>${c[2]}</p>
  </div>
- <hr>
- <h3>Observations</h3>
- <ul>${findings.map(x=>`<li>${x}</li>`).join("")}</ul>
- <div class="notice">These are preliminary educational screening observations, not laboratory fertility ratings or fertilizer prescriptions. Nutrient interpretation depends on the soil testing method, units, crop and regional recommendations.</div>
- <button class="secondary" onclick="downloadReport()">Download Report</button>`;
- toast("Soil analysis saved successfully");
- updateDashboard();
-});
+`).join("");
 
-function saveSoilFile(){
- const file=$("soilFile").files[0];
- if(!file)return toast("Please select a file first");
- let files=getData("files");
- files.unshift({name:file.name,size:file.size,date:new Date().toLocaleDateString()});
- setData("files",files);
- toast("Report reference saved");
+
+/* CROP HEALTH */
+
+function checkDisease(){
+
+ const symptom=document.getElementById("symptom").value;
+ const crop=document.getElementById("diseaseCrop").value;
+
+ const advice={
+  yellow:"Yellowing may be caused by nutrient deficiency, water stress, root damage or disease. Inspect the whole plant and check soil moisture.",
+  spots:"Spots may be related to fungal or bacterial disease, or physical damage. Avoid handling wet plants and seek identification if spreading.",
+  holes:"Holes may indicate insect feeding. Inspect both sides of leaves and look for insects or caterpillars.",
+  curl:"Leaf curling can be caused by sucking insects, viruses, heat or water stress. Inspect the underside of leaves.",
+  wilt:"Wilting may result from water shortage, root damage or disease. Check soil moisture and inspect roots.",
+  white:"White powder may indicate powdery mildew or another surface problem. Get confirmation before treatment."
+ };
+
+ document.getElementById("diseaseResult").innerHTML=`
+ <div class="result">
+ <h3>Possible issue in ${escapeHTML(crop)}</h3>
+ <p>${escapeHTML(advice[symptom])}</p>
+ <p><strong>Suggested action:</strong> Record the symptoms, inspect nearby plants and consult an agricultural officer if the problem spreads.</p>
+ <p class="small">This is symptom-based guidance, not an AI diagnosis or confirmed disease identification.</p>
+ </div>`;
+
 }
 
-// DISEASE SUPPORT
-$("plantImage").addEventListener("change",e=>{
- const file=e.target.files[0];
- if(!file)return;
- const reader=new FileReader();
- reader.onload=event=>{
-  $("plantPreview").src=event.target.result;
-  $("plantPreview").style.display="block";
- };
- reader.readAsDataURL(file);
-});
 
-const symptoms={
- spots:{
- title:"Leaf spot symptoms",
- causes:"Possible fungal or bacterial leaf spot diseases, depending on crop and conditions.",
- action:["Remove severely affected fallen plant debris where appropriate.","Avoid unnecessary overhead irrigation.","Improve air circulation and field sanitation.","Seek local crop-specific diagnosis before treatment."]
- },
- yellow:{
- title:"Leaf yellowing",
- causes:"Possible nutrient deficiency, waterlogging, root stress, pests or viral disease.",
- action:["Check soil moisture and drainage.","Review recent soil test results.","Inspect leaf patterns and roots.","Avoid applying fertilizers without identifying the cause."]
- },
- curl:{
- title:"Leaf curling",
- causes:"Possible sucking pests, viral infection, heat stress or herbicide injury.",
- action:["Inspect leaf undersides for whiteflies and aphids.","Remove severely affected plants if a viral disease is confirmed and local guidance recommends it.","Control weeds that may harbour pests.","Seek diagnostic confirmation."]
- },
- powder:{
- title:"Powdery growth",
- causes:"Possible powdery mildew or other surface fungal growth.",
- action:["Improve airflow and avoid excessive canopy humidity.","Remove badly affected debris where appropriate.","Use crop-specific approved disease management guidance."]
- },
- wilt:{
- title:"Plant wilting",
- causes:"Possible root damage, vascular disease, water stress or soilborne pathogens.",
- action:["Check soil moisture and drainage.","Inspect roots for discolouration or decay.","Avoid moving contaminated soil between fields.","Obtain a plant diagnostic assessment."]
- },
- holes:{
- title:"Leaf feeding damage",
- causes:"Possible caterpillars, beetles or other chewing insects.",
- action:["Inspect leaves during early morning or evening.","Look for larvae, eggs and fresh feeding damage.","Use suitable monitoring traps and hand removal where practical.","Protect beneficial insects."]
- },
- rot:{
- title:"Root or stem rot symptoms",
- causes:"Possible soilborne pathogens, waterlogging or root injury.",
- action:["Improve drainage where necessary.","Use healthy planting material.","Avoid excessive irrigation.","Request laboratory or local agricultural diagnosis."]
+/* FARMING CALENDAR */
+
+function saveActivity(){
+
+ const name=document.getElementById("activityName").value.trim();
+ const crop=document.getElementById("activityCrop").value.trim();
+ const date=document.getElementById("activityDate").value;
+ const notes=document.getElementById("activityNotes").value.trim();
+
+ if(!name||!date){
+  alert("Please enter an activity and date.");
+  return;
  }
-};
 
-function analyseDisease(){
- const item=symptoms[$("symptom").value];
- $("diseaseResult").classList.add("show");
- $("diseaseResult").innerHTML=`
- <span class="badge warn">Possible causes – not a confirmed diagnosis</span>
- <h3>${item.title}</h3>
- <p><b>Crop:</b> ${$("diseaseCrop").value}</p>
- <p><b>Possible causes:</b> ${item.causes}</p>
- <hr><b>Recommended next steps</b>
- <ul>${item.action.map(x=>`<li>${x}</li>`).join("")}</ul>
- <p style="margin-top:12px">Image-based AI diagnosis is not enabled in this version. Consult your KVK or agricultural officer for confirmation.</p>`;
+ const list=records();
+
+ list.push({
+  name,crop:crop||"Not specified",date,notes
+ });
+
+ save("agro_activities",list);
+
+ document.getElementById("activityName").value="";
+ document.getElementById("activityCrop").value="";
+ document.getElementById("activityDate").value="";
+ document.getElementById("activityNotes").value="";
+
+ displayActivities();
+
+ alert("Activity saved successfully!");
+
 }
 
-// PESTICIDE ADVISORY
-function pestAdvice(){
- const crop=$("pestCrop").value;
- const pest=$("pestType").value;
- const severity=$("severity").value;
- const stage=$("growthStage").value;
- const actions=[
- "Confirm pest identity before considering treatment.",
- "Inspect multiple areas of the field and record pest population.",
- "Check economic threshold information from the local agricultural department or KVK.",
- "Conserve natural enemies and consider crop-specific biological or mechanical controls.",
- "If chemical treatment is justified, select only a currently registered product whose label specifically covers the crop and pest.",
- "Follow the exact label dose, application method, protective equipment, re-entry restrictions and pre-harvest interval.",
- "Do not mix products or increase doses without explicit label approval."
- ];
- $("pestResult").classList.add("show");
- $("pestResult").innerHTML=`
- <span class="badge ${severity==="High"?"danger":severity==="Medium"?"warn":"good"}">${severity} reported severity</span>
- <h3>Advisory for ${crop}</h3>
- <p><b>Observed pest:</b> ${pest}</p>
- <p><b>Growth stage:</b> ${stage}</p>
- <hr><b>Recommended management sequence</b>
- <ul>${actions.map(a=>`<li>${a}</li>`).join("")}</ul>
- <div class="notice">No pesticide product, dosage or spray schedule is prescribed by this tool. Consult current CIBRC registration and official crop-specific recommendations before chemical treatment.</div>`;
-}
+function displayActivities(){
 
-// ORGANIC ALTERNATIVES
-function findOrganic(){
- const problem=$("organicProblem").value;
- const crop=$("organicCrop").value;
- const alternatives={
- "Sucking pests":["Conserve ladybird beetles and lacewings.","Monitor using suitable yellow sticky traps.","Consider a registered neem-based product if recommended for the crop and pest.","Manage weeds that act as pest hosts."],
- "Caterpillars":["Hand-pick larvae where practical.","Use pest monitoring and suitable pheromone traps.","Consider approved biological agents such as Bacillus thuringiensis where the crop and pest label permits.","Conserve parasitoids and predators."],
- "Fungal disease":["Use healthy disease-free seeds or planting material.","Improve drainage and air circulation.","Rotate crops with suitable non-host species.","Use only approved biological disease-control products where appropriate."],
- "Soil fertility":["Use well-decomposed compost.","Consider crop-appropriate green manuring.","Use soil-test-based biofertilizers where suitable.","Maintain crop residues and organic matter responsibly."],
- "Root health":["Improve soil drainage.","Use healthy planting material.","Avoid over-irrigation.","Use appropriate crop rotation and approved microbial products."]
- };
- $("organicResult").classList.add("show");
- $("organicResult").innerHTML=`
- <span class="badge good">Sustainable farming suggestions</span>
- <h3>${crop} – ${problem}</h3>
- <ul>${alternatives[problem].map(x=>`<li>${x}</li>`).join("")}</ul>
- <div class="notice">Natural and biological products are not automatically harmless. Check registration, crop suitability, label directions and organic certification requirements.</div>`;
-}
+ const list=records();
 
-// WEATHER API
-async function getWeather(){
- const city=$("cityInput").value.trim();
- if(!city)return toast("Enter a location");
- $("weatherBox").innerHTML='<div class="empty">Fetching live weather...</div>';
- try{
-  const geo=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
-  const gd=await geo.json();
-  if(!gd.results||!gd.results.length)throw new Error("Location not found");
-  const place=gd.results[0];
-  const url=`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`;
-  const response=await fetch(url);
-  const data=await response.json();
-  const c=data.current;
-  const weatherCodes={
-   0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",
-   45:"Fog",48:"Depositing rime fog",51:"Light drizzle",53:"Drizzle",
-   55:"Dense drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",
-   71:"Light snow",73:"Snow",75:"Heavy snow",80:"Rain showers",
-   81:"Moderate rain showers",82:"Heavy rain showers",95:"Thunderstorm"
-  };
-  const condition=weatherCodes[c.weather_code]||"Variable conditions";
-  const icon=c.weather_code===0?"fa-sun":c.weather_code>=51?"fa-cloud-rain":"fa-cloud-sun";
-  $("weatherBox").innerHTML=`
-  <div class="weather-main">
-   <i class="fa-solid ${icon}"></i>
-   <div><h1>${Math.round(c.temperature_2m)}°C</h1>
-   <p>${condition}</p><p class="card-sub">${place.name}, ${place.admin1||""}, ${place.country||""}</p></div>
-  </div>
-  <div class="weather-details">
-   <div class="weather-detail"><i class="fa-solid fa-droplet"></i><p>Humidity</p><b>${c.relative_humidity_2m}%</b></div>
-   <div class="weather-detail"><i class="fa-solid fa-wind"></i><p>Wind Speed</p><b>${c.wind_speed_10m} km/h</b></div>
-   <div class="weather-detail"><i class="fa-solid fa-temperature-half"></i><p>Feels Like</p><b>${c.apparent_temperature}°C</b></div>
-   <div class="weather-detail"><i class="fa-solid fa-cloud-rain"></i><p>Precipitation</p><b>${c.precipitation} mm</b></div>
-  </div>
-  <hr><h3 style="font-size:13px;margin-bottom:12px">Five-Day Forecast</h3>
-  <div class="table-wrap"><table><thead><tr><th>Date</th><th>Maximum</th><th>Minimum</th><th>Rain Probability</th></tr></thead>
-  <tbody>${data.daily.time.map((d,i)=>`<tr><td>${d}</td><td>${data.daily.temperature_2m_max[i]}°C</td><td>${data.daily.temperature_2m_min[i]}°C</td><td>${data.daily.precipitation_probability_max[i]}%</td></tr>`).join("")}</tbody></table></div>
-  <div class="notice">Weather data from Open-Meteo. Forecasts are estimates and may change. Check local conditions before field operations.</div>`;
-  $("dashTemp").textContent=Math.round(c.temperature_2m)+"°C";
-  $("dashWeather").textContent=condition;
-  $("dashLocation").textContent=place.name+", "+(place.admin1||"");
-  localStorage.setItem("agro_last_weather",JSON.stringify({city:place.name,temp:c.temperature_2m,condition}));
-  toast("Live weather updated");
- }catch(error){
-  $("weatherBox").innerHTML=`<div class="notice">Unable to retrieve weather: ${error.message}. Check your internet connection and location name.</div>`;
+ const target=document.getElementById("activityList");
+
+ if(!list.length){
+  target.innerHTML="<p>No activities saved yet.</p>";
+  return;
  }
+
+ target.innerHTML=list.map((a,i)=>`
+ <div class="result">
+ <strong>${escapeHTML(a.name)}</strong>
+ <p>Crop: ${escapeHTML(a.crop)}</p>
+ <p>Date: ${escapeHTML(a.date)}</p>
+ <p>${escapeHTML(a.notes||"")}</p>
+ <button class="outline-btn" onclick="deleteActivity(${i})">Delete</button>
+ </div>
+ `).join("");
+
 }
 
-// CALENDAR
-$("calendarForm").addEventListener("submit",e=>{
- e.preventDefault();
- let items=getData("calendar");
- items.push({
-  activity:$("calActivity").value,
-  crop:$("calCrop").value,
-  date:$("calDate").value,
-  notes:$("calNotes").value
- });
- items.sort((a,b)=>a.date.localeCompare(b.date));
- setData("calendar",items);
- e.target.reset();
- renderCalendar();
- updateDashboard();
- toast("Schedule added");
-});
+function deleteActivity(i){
 
-function renderCalendar(){
- const items=getData("calendar");
- $("calendarRows").innerHTML=items.map((x,i)=>`
- <tr><td>${x.activity}</td><td>${x.crop}</td><td>${x.date}</td><td>${x.notes||"-"}</td><td><button class="secondary" onclick="deleteCalendar(${i})">Delete</button></td></tr>`).join("")||'<tr><td colspan="5" class="empty">No scheduled activities.</td></tr>';
+ const list=records();
+ list.splice(i,1);
+ save("agro_activities",list);
+ displayActivities();
+
 }
 
-function deleteCalendar(i){
- let items=getData("calendar");
- items.splice(i,1);
- setData("calendar",items);
- renderCalendar();
- updateDashboard();
+
+/* REPORT SUMMARY */
+
+function updateReports(){
+
+ const soil=latestSoil;
+ const weather=latestWeather;
+ const activities=records();
+
+ document.getElementById("reportSummary").innerHTML=`
+
+ <div class="result">
+ <h3>🌿 Soil Information</h3>
+ ${soil?
+ `<p>Field: ${escapeHTML(soil.field)}</p>
+ <p>Crop: ${escapeHTML(soil.crop)}</p>
+ <p>Soil type: ${escapeHTML(soil.type)}</p>
+ <p>pH: ${soil.ph||"Not provided"}</p>
+ <p>Phosphorus: ${soil.phosphorus||"Not provided"}</p>
+ <p>Calcium: ${soil.calcium||"Not provided"}</p>
+ <p>Iron: ${soil.iron||"Not provided"}</p>`
+ :"<p>No soil record available.</p>"}
+ </div>
+
+ <div class="result">
+ <h3>🌦 Weather Information</h3>
+ ${weather?
+ `<p>Location: ${escapeHTML(weather.location)}</p>
+ <p>Temperature: ${weather.temperature}°C</p>
+ <p>Condition: ${escapeHTML(weather.description)}</p>
+ <p>Humidity: ${weather.humidity}%</p>`
+ :"<p>No weather record available.</p>"}
+ </div>
+
+ <div class="result">
+ <h3>📅 Farming Activities</h3>
+ <p>Total saved activities: ${activities.length}</p>
+ ${activities.map(a=>"<p>"+escapeHTML(a.name)+" — "+escapeHTML(a.date)+"</p>").join("")}
+ </div>`;
+
 }
 
-// ORGANIC TRACKER
-$("trackerForm").addEventListener("submit",e=>{
- e.preventDefault();
- let items=getData("tracker");
- items.unshift({
-  type:$("trackType").value,
-  date:$("trackDate").value,
-  notes:$("trackNotes").value
- });
- setData("tracker",items);
- e.target.reset();
- renderTracker();
- updateDashboard();
- toast("Activity recorded successfully");
-});
 
-function renderTracker(){
- const items=getData("tracker");
- const percent=Math.min(100,Math.round(items.length/20*100));
- $("trackerPercent").textContent=percent+"%";
- $("trackerProgress").style.width=percent+"%";
- $("trackerHistory").innerHTML=items.map(x=>`
- <div style="padding:12px 0;border-bottom:1px solid var(--border)">
- <b style="font-size:12px">${x.type}</b>
- <span class="badge good" style="float:right">${x.date}</span>
- <p class="card-sub">${x.notes||"No additional description"}</p></div>`).join("")||'<div class="empty">No activities recorded.</div>';
-}
+/* PDF DOWNLOAD */
 
-// REPORTS
-function renderReports(){
- const soil=getData("soil"),calendar=getData("calendar"),tracker=getData("tracker");
- $("rSoil").textContent=soil.length;
- $("rCalendar").textContent=calendar.length;
- $("rTracker").textContent=tracker.length;
- $("soilRows").innerHTML=soil.map(x=>`<tr><td>${x.field}</td><td>${x.crop}</td><td>${x.ph}</td><td>${x.assessment}</td><td>${x.date}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">No soil records available.</td></tr>';
-}
+function downloadPDF(){
 
-function downloadReport(){
- const data={
-  application:"AGROSHIELD",
-  generated:new Date().toLocaleString(),
-  soilAnalyses:getData("soil"),
-  calendar:getData("calendar"),
-  organicActivities:getData("tracker"),
-  uploadedReportReferences:getData("files")
- };
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="AGROSHIELD_Report.json";
- a.click();
- URL.revokeObjectURL(url);
- toast("Report downloaded");
-}
+ if(!window.jspdf || !window.jspdf.jsPDF){
+  alert("PDF library could not load. Check your internet connection. You can also use your browser's Print option and choose Save as PDF.");
+  window.print();
+  return;
+ }
 
-// DASHBOARD
-function updateDashboard(){
- const soil=getData("soil");
- const calendar=getData("calendar");
- const tracker=getData("tracker");
- const files=getData("files");
- $("soilCount").textContent=soil.length;
- $("activityCount").textContent=calendar.length+tracker.length;
- $("organicPercent").textContent=Math.min(100,Math.round(tracker.length/20*100))+"%";
- $("reportCount").textContent=soil.length+files.length;
+ const {jsPDF}=window.jspdf;
+ const doc=new jsPDF();
 
- const recent=[
-  ...calendar.map(x=>({name:x.activity+" – "+x.crop,date:x.date})),
-  ...tracker.map(x=>({name:x.type,date:x.date}))
- ].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+ const green=[28,125,67];
+ const soil=latestSoil;
+ const weather=latestWeather;
+ const activities=records();
 
- $("recentActivities").innerHTML=recent.map(x=>`
- <div style="padding:10px 0;border-bottom:1px solid var(--border)">
- <b style="font-size:11px">${x.name}</b>
- <p class="card-sub">${x.date}</p></div>`).join("")||'<div class="empty">No recent activities.</div>';
+ let y=20;
 
- const canvas=$("activityChart");
- if(!canvas)return;
- const chartData=[soil.length,calendar.length,tracker.length];
- if(activityChart){
-  activityChart.data.datasets[0].data=chartData;
-  activityChart.update();
+ function heading(text){
+  if(y>265){
+   doc.addPage();
+   y=20;
+  }
+  doc.setFontSize(14);
+  doc.setTextColor(...green);
+  doc.text(text,15,y);
+  y+=9;
+ }
+
+ function line(text){
+  const lines=doc.splitTextToSize(String(text),175);
+  if(y+lines.length*6>275){
+   doc.addPage();
+   y=20;
+  }
+  doc.setFontSize(10);
+  doc.setTextColor(45,55,45);
+  doc.text(lines,15,y);
+  y+=lines.length*6+2;
+ }
+
+ doc.setFillColor(...green);
+ doc.rect(0,0,210,38,"F");
+
+ doc.setTextColor(255,255,255);
+ doc.setFontSize(25);
+ doc.text("AGROSHIELD",15,18);
+
+ doc.setFontSize(10);
+ doc.text("Smart Agriculture & Organic Farming Awareness System",15,28);
+
+ y=52;
+
+ doc.setTextColor(35,55,40);
+ doc.setFontSize(18);
+ doc.text("Agricultural Report",15,y);
+ y+=10;
+
+ line("Generated: "+new Date().toLocaleString());
+
+ heading("1. Soil Information");
+
+ if(soil){
+
+  line("Field: "+soil.field);
+  line("Crop: "+soil.crop);
+  line("Soil type: "+soil.type);
+  line("Soil condition: "+soil.feel);
+  line("Plant growth: "+soil.growth);
+  line("Water availability: "+soil.water);
+
+  line("pH: "+(soil.ph||"Not provided"));
+  line("Phosphorus: "+(soil.phosphorus||"Not provided"));
+  line("Potassium: "+(soil.potassium||"Not provided"));
+  line("Calcium: "+(soil.calcium||"Not provided"));
+  line("Iron: "+(soil.iron||"Not provided"));
+  line("Nitrogen: "+(soil.nitrogen||"Not provided"));
+
  }else{
-  activityChart=new Chart(canvas,{
-   type:"bar",
-   data:{
-    labels:["Soil Analysis","Calendar","Organic Activities"],
-    datasets:[{label:"Records",data:chartData,backgroundColor:["#168447","#58b879","#9bd8aa"],borderRadius:7}]
-   },
-   options:{
-    responsive:true,
-    plugins:{legend:{display:false}},
-    scales:{y:{beginAtZero:true,ticks:{precision:0}}}
-   }
+  line("No soil information saved.");
+ }
+
+ line("Note: Missing laboratory values are not estimated or invented.");
+
+ heading("2. Weather Information");
+
+ if(weather){
+
+  line("Location: "+weather.location);
+  line("Temperature: "+weather.temperature+"°C");
+  line("Condition: "+weather.description);
+  line("Humidity: "+weather.humidity+"%");
+  line("Feels like: "+weather.feels+"°C");
+  line("Rainfall: "+weather.rain+" mm");
+  line("Wind speed: "+weather.wind+" km/h");
+
+ }else{
+  line("No weather information saved.");
+ }
+
+ heading("3. Farming Activities");
+
+ if(activities.length){
+
+  activities.forEach((a,i)=>{
+   line((i+1)+". "+a.name);
+   line("Crop: "+a.crop);
+   line("Date: "+a.date);
+   if(a.notes)line("Notes: "+a.notes);
   });
- }
-}
 
-function clearData(){
- if(!confirm("Are you sure you want to permanently delete all AGROSHIELD records from this browser?"))return;
- ["soil","calendar","tracker","files"].forEach(k=>localStorage.removeItem("agro_"+k));
- updateDashboard();
- renderReports();
- renderCalendar();
- renderTracker();
- toast("Application records cleared");
-}
-
-// INITIALIZATION
-function initialize(){
- $("calDate").value=new Date().toISOString().slice(0,10);
- $("trackDate").value=new Date().toISOString().slice(0,10);
- renderCrops();
- updateDashboard();
- renderCalendar();
- renderTracker();
-
- const previous=JSON.parse(localStorage.getItem("agro_last_weather")||"null");
- if(previous){
-  $("dashTemp").textContent=Math.round(previous.temp)+"°C";
-  $("dashWeather").textContent=previous.condition;
-  $("dashLocation").textContent=previous.city;
+ }else{
+  line("No farming activities saved.");
  }
 
- getWeather();
+ heading("4. Organic Farming Recommendations");
+
+ line("Use well-decomposed compost where suitable.");
+ line("Practise crop rotation where appropriate.");
+ line("Monitor crops regularly for pests and diseases.");
+ line("Protect beneficial insects.");
+ line("Use water efficiently.");
+ line("Follow registered product labels and local agricultural advice.");
+
+ const total=doc.internal.getNumberOfPages();
+
+ for(let i=1;i<=total;i++){
+  doc.setPage(i);
+  doc.setFontSize(8);
+  doc.setTextColor(110);
+  doc.text("AGROSHIELD | Sustainable Agriculture",15,288);
+  doc.text("Page "+i+" of "+total,175,288);
+ }
+
+ doc.save("AGROSHIELD_Farming_Report.pdf");
+
 }
 
-initialize();
+
+/* CLEAR DATA */
+
+function clearHistory(){
+
+ if(!confirm("Are you sure you want to clear your saved farming records?"))return;
+
+ localStorage.removeItem("agro_activities");
+ localStorage.removeItem("agro_soil");
+ localStorage.removeItem("agro_weather");
+
+ latestSoil=null;
+ latestWeather=null;
+
+ updateReports();
+ displayActivities();
+
+ alert("Saved records cleared.");
+
+}
+
+
+/* LANGUAGE BUTTON */
+
+let kannada=false;
+
+function changeLanguage(){
+
+ kannada=!kannada;
+
+ alert(kannada?
+ "ಕನ್ನಡ ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ. ಸಂಪೂರ್ಣ ಕನ್ನಡ ಅನುವಾದವನ್ನು ಮುಂದಿನ ಆವೃತ್ತಿಯಲ್ಲಿ ಸೇರಿಸಬಹುದು.":
+ "English selected.");
+
+}
+
+
+/* HTML SAFETY */
+
+function escapeHTML(value){
+
+ return String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ })[char]);
+
+}
+
+
+/* STARTUP */
+
+displayActivities();
+updateReports();
+
 </script>
+
 </body>
 </html>
